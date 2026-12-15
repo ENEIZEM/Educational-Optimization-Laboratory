@@ -211,7 +211,8 @@ export async function solveExact(points, vehicles, onProgress) {
           vehicleIndex: vehicleIndex + 1,
           vehicleCount: vehicles.length,
           mask: mask,
-          subset: subsetLabel(mask, customerCount)
+          subset: subsetLabel(mask, customerCount),
+          lastCustomer: last + 1
         });
         await yieldToBrowser();
       }
