@@ -141,25 +141,25 @@ function renderModel() {
   if (!$("#modelObjectiveFormula")) return;
   const mode = scenario.mode;
   const terms = scenario.channels.map(function (channel, index) {
-    if (mode === "reach") return "A_" + (index + 1) + "\\\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
-    if (mode === "conversions") return "1000p_" + (index + 1) + "A_" + (index + 1) + "\\\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
-    return "a_" + (index + 1) + "\\\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
+    if (mode === "reach") return "A_" + (index + 1) + "\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
+    if (mode === "conversions") return "1000p_" + (index + 1) + "A_" + (index + 1) + "\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
+    return "a_" + (index + 1) + "\\ln(1+b_" + (index + 1) + "x_" + (index + 1) + ")";
   });
-  let objective = "\\\\[\\\\max Z=" + terms.join("+") + "\\\\]";
+  let objective = "\\[\\max Z=" + terms.join("+") + "\\]";
   let explanation = "Для максимизации " + (mode === "reach" ? "суммарного охвата" : "ожидаемых конверсий") +
     " алгоритм использует соответствующий масштабный коэффициент каждого канала. Параметры берутся из формы исходных данных.";
   if (mode === "balanced") {
-    objective = "\\\\[\\\\max Z=w\\\\frac{R(x)}{R_0}+(1-w)\\\\frac{L(x)}{L_0}\\\\]";
+    objective = "\\[\\max Z=w\\frac{R(x)}{R_0}+(1-w)\\frac{L(x)}{L_0}\\]";
     explanation = "Здесь w = " + number(scenario.balanceWeight * 100, 0) +
       "% — вес охвата, а оставшаяся часть веса отводится конверсиям. R₀ и L₀ — нормирующие значения, рассчитанные по текущему бюджету.";
   }
   $("#modelObjectiveFormula").innerHTML = objective;
   $("#modelObjectiveExplanation").textContent = explanation;
-  const constraints = ["x_1+x_2+x_3\\\\leq " + number(scenario.budget, 1)];
+  const constraints = ["x_1+x_2+x_3\\leq " + number(scenario.budget, 1)];
   scenario.channels.forEach(function (channel, index) {
-    constraints.push(number(channel.min, 1) + "\\\\leq x_" + (index + 1) + "\\\\leq " + number(channel.max, 1));
+    constraints.push(number(channel.min, 1) + "\\leq x_" + (index + 1) + "\\leq " + number(channel.max, 1));
   });
-  $("#modelConstraintsFormula").innerHTML = "\\\\[\\\\begin{aligned}" + constraints.join("\\\\\\\\") + "\\\\end{aligned}\\\\]";
+  $("#modelConstraintsFormula").innerHTML = "\\[\\begin{aligned}" + constraints.join("\\\\") + "\\end{aligned}\\]";
   typeset($("#view-model"));
 }
 function activateScenarioFromForm() {
@@ -274,7 +274,7 @@ function buildSteps() {
     {
       title: "Условия оптимальности KKT",
       description: "Поскольку целевая функция вогнута, а ограничения линейны, применяем условия Каруша — Куна — Таккера. Для каналов внутри границ предельная отдача должна совпасть.",
-      equation: "\\frac{\\partial Z}{\\partial x_i}=\\frac{a_i b_i}{1+b_i x_i}=\\lambda",
+      equation: "\\mathcal{L}(x,\\lambda)=\\sum_{i=1}^{3}a_i\\ln(1+b_i x_i)-\\lambda\\left(\\sum_{i=1}^{3}x_i-B\\right)",
       calculation: result.summary.channels.map(function (channel, index) {
         return '<span class="calc-line">f′_' + (index + 1) + ' = ' + number(result.coefficients[index], 5) + ' · ' +
           number(s.channels[index].sensitivity, 4) + ' / (1 + ' + number(s.channels[index].sensitivity, 4) +
