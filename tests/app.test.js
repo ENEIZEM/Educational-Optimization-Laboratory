@@ -64,7 +64,7 @@ test("moving from the problem statement unlocks the mathematical model", functio
 
 test("the route-selection integer model is visible in the mathematical stage", function () {
   assert.match(html, /z_r/);
-  assert.match(html, /T_\\{\\mathrm\\{завершения\\}\\}/);
+  assert.ok(html.includes(String.raw`T_{\mathrm{завершения}}`));
   assert.match(html, /r\\ni i/);
   assert.match(html, /currentCandidateTime/);
 });
