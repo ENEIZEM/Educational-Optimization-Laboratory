@@ -86,3 +86,10 @@ test("changing fleet size retains existing per-vehicle parameters", function () 
   assert.match(app, /vehicles = Array\.from\(\{ length: count \}, function \(_, index\)/);
   assert.match(app, /\.\.\.\(vehicles\[index\] \|\| DEFAULT_VEHICLES\[index\]\)/);
 });
+
+test("the Held-Karp recurrence includes a base case and allocation DP initial states", function () {
+  assert.ok(html.includes("D_k(\\\\{j\\\\},j)=t_{0j}^{(k)}"));
+  assert.ok(html.includes("F_0(\\\\varnothing)=0"));
+  assert.ok(html.includes("F_0(S)=\\\\infty"));
+  assert.match(app, /lastCustomer/);
+});
