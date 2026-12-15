@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ee">
-  <meta name="description" content="Учебная работа по методам оптимизации: точный поиск оптимальных маршрутов доставки при ограниченном автопарке.">
+  <meta name="description" content="Практическая работа по методам оптимизации: динамическое программирование для задачи доставки товаров.">
   <title>Практическая работа — Методы оптимизации</title>
   <link rel="stylesheet" href="styles.css">
   <script>
@@ -25,242 +25,317 @@
   </header>
 
   <main class="page">
-    <section class="intro">
+    <section class="intro" id="intro">
       <div class="eyebrow">КЕЙС 05 · ОПТИМИЗАЦИЯ ДОСТАВКИ</div>
-      <h1>Как развезти все заказы<br class="desktop-break"> с минимальным временем в пути?</h1>
-      <p class="intro-text">Со склада нужно доставить заказы клиентам. Автомобилей мало, адресов несколько. Все машины выезжают одновременно. Нужно распределить заказы по машинам и выбрать порядок посещения адресов так, чтобы все доставки завершились как можно раньше.</p>
+      <h1>Как развезти все заказы<br class="desktop-break"> с минимальным временем ожидания?</h1>
+      <p class="intro-text">Со склада нужно доставить заказы клиентам. Несколько автомобилей выезжают одновременно. Нужно распределить адреса между машинами и выбрать порядок посещения так, чтобы последняя машина вернулась как можно раньше.</p>
     </section>
 
-    <nav class="step-navigation" aria-label="Этапы решения">
-      <button class="stage-link active" data-stage="0" type="button"><span class="stage-number">1</span><span>Условие задачи</span></button>
+    <nav class="step-navigation" id="stepNavigation" aria-label="Этапы решения">
+      <button class="stage-link active" data-stage="0" type="button"><span class="stage-number">1</span><span>Условие</span></button>
       <span class="stage-connector"></span>
-      <button class="stage-link" data-stage="1" type="button" disabled><span class="stage-number">2</span><span>Математическая модель</span></button>
+      <button class="stage-link" data-stage="1" type="button" disabled><span class="stage-number">2</span><span>Модель</span></button>
       <span class="stage-connector"></span>
-      <button class="stage-link" data-stage="2" type="button" disabled><span class="stage-number">3</span><span>Поиск маршрутов</span></button>
+      <button class="stage-link" data-stage="2" type="button" disabled><span class="stage-number">3</span><span>Алгоритмы</span></button>
       <span class="stage-connector"></span>
       <button class="stage-link" data-stage="3" type="button" disabled><span class="stage-number">4</span><span>Результат</span></button>
     </nav>
 
     <section class="stage active" id="stage-0">
-      <div class="stage-heading">
+      <div class="stage-heading first-stage-heading">
         <div class="stage-kicker">ШАГ 1 ИЗ 4</div>
-        <h2>Сначала зададим условия</h2>
-        <p>На схеме показан склад и шесть адресов доставки. Перетаскивайте точки заказов — так можно изменить расположение клиентов и проверить, как это повлияет на маршруты.</p>
+        <h2>Зададим исходные условия</h2>
+        <p>У склада есть несколько заказов и ограниченное число машин. У каждой машины своя средняя скорость и поправка на непрямолинейность маршрута.</p>
       </div>
 
       <div class="problem-layout">
         <div class="map-panel">
-          <div class="panel-topline"><h3>Схема расположения адресов</h3><span class="map-note">Условные координаты в км · не навигационная карта</span></div>
-          <div class="map-wrap" id="editableMapWrap">
-            <svg id="editableMap" class="route-map editable-map" viewBox="0 0 800 480" role="img" aria-label="Схематическое расположение склада и шести точек доставки"></svg>
+          <div class="panel-topline">
+            <h3>Расположение склада и заказов</h3>
+            <span class="map-note">Условные координаты, км</span>
           </div>
+          <div class="map-wrap" id="editableMapWrap">
+            <svg id="editableMap" class="route-map editable-map" viewBox="0 0 800 480" role="img" aria-label="Схематическое расположение склада и заказов"></svg>
+          </div>
+          <div class="map-caption">Схема условная. Переместите точку, чтобы поменять координаты заказа.</div>
           <div class="map-legend">
             <span><i class="legend-depot"></i> Склад</span>
-            <span><i class="legend-client"></i> Адрес доставки</span>
-            <span class="drag-hint">↔ Перемещайте точки мышью или пальцем</span>
+            <span><i class="legend-client"></i> Заказ</span>
           </div>
         </div>
 
         <aside class="problem-settings">
           <div class="settings-section">
             <div class="section-number">01</div>
-            <div>
-              <h3>Автопарк</h3>
-              <p>Сколько автомобилей доступно для доставки?</p>
-              <div class="choice-row" role="group" aria-label="Количество автомобилей">
-                <button class="choice-button" data-vehicles="1" type="button">1 автомобиль</button>
-                <button class="choice-button selected" data-vehicles="2" type="button">2 автомобиля</button>
-              </div>
+            <div class="setting-fields">
+              <label for="ordersInput">Количество заказов</label>
+              <select id="ordersInput" class="control-select">
+                <option value="5">5 заказов</option>
+                <option value="6">6 заказов</option>
+                <option value="7">7 заказов</option>
+                <option value="8" selected>8 заказов</option>
+                <option value="9">9 заказов</option>
+                <option value="10">10 заказов</option>
+              </select>
+              <p>Можно задать от 5 до 10 точек доставки.</p>
             </div>
           </div>
+
           <div class="settings-section">
             <div class="section-number">02</div>
             <div class="setting-fields">
-              <label for="speedInput">Средняя скорость движения</label>
-              <div class="number-field"><input id="speedInput" type="number" min="5" max="90" value="30"><span>км/ч</span></div>
-              <p>Одинаковая для всех участков дороги.</p>
+              <div class="field-title">Количество автомобилей</div>
+              <div class="choice-row" role="group" aria-label="Количество автомобилей">
+                <button class="choice-button" data-vehicles="1" type="button">1</button>
+                <button class="choice-button" data-vehicles="2" type="button">2</button>
+                <button class="choice-button selected" data-vehicles="3" type="button">3</button>
+                <button class="choice-button" data-vehicles="4" type="button">4</button>
+              </div>
+              <p>Настройки скорости задаются отдельно для каждой машины.</p>
             </div>
           </div>
-          <div class="settings-section">
-            <div class="section-number">03</div>
-            <div class="setting-fields">
-              <label for="detourInput">Коэффициент объезда</label>
-              <div class="number-field"><input id="detourInput" type="number" min="1" max="2.5" step="0.05" value="1.25"><span>×</span></div>
-              <p>Учитывает, что путь по улицам длиннее прямой линии.</p>
-            </div>
+
+          <div class="vehicle-editor-section">
+            <div class="vehicle-editor-heading"><strong>Параметры автомобилей</strong><span>км/ч · коэффициент</span></div>
+            <div id="vehiclesEditor" class="vehicles-editor"></div>
           </div>
+
           <div class="assumption-note">
-            <strong>Что примем для учебной задачи</strong>
-            <p>Каждая машина выезжает со склада и возвращается на склад. Все машины начинают движение одновременно. Один заказ нельзя разделить между машинами. Время разгрузки не учитывается.</p>
+            <strong>Что означает коэффициент маршрута?</strong>
+            <p>Прямая линия между двумя точками — это упрощённое расстояние. Коэффициент увеличивает его, моделируя более длинный путь по сравнению с прямой. Это условная поправка, не описание реальных улиц.</p>
           </div>
-          <button class="button button-primary button-wide" id="toModelButton" type="button">Далее: построить модель <span>→</span></button>
+          <button class="button button-primary button-wide" id="toModelButton" type="button">Построить математическую модель <span>→</span></button>
         </aside>
       </div>
-      <div class="reset-row"><button class="text-button" id="resetPointsButton" type="button">Вернуть исходное расположение точек</button></div>
+      <div class="reset-row"><button class="text-button" id="resetPointsButton" type="button">Вернуть исходные координаты</button></div>
     </section>
 
     <section class="stage" id="stage-1">
-      <div class="stage-heading">
+      <div class="stage-heading compact-heading">
         <div class="stage-kicker">ШАГ 2 ИЗ 4</div>
-        <h2>Переводим условие на язык математики</h2>
-        <p>Для начала посчитаем время между каждой парой адресов. Затем запишем, что именно должен минимизировать алгоритм и какие правила он обязан соблюдать.</p>
+        <h2>От расстояний — к математической модели</h2>
       </div>
 
       <article class="explanation-block">
         <div class="explanation-number">1</div>
         <div class="explanation-content">
-          <h3>Время поездки между двумя точками</h3>
-          <p>Сначала измеряем расстояние между адресами. Затем учитываем среднюю скорость и поправку на извилистость дорог.</p>
+          <h3>Сначала рассчитываем время между точками</h3>
+          <p>Берём расстояние по условной схеме, увеличиваем его на коэффициент конкретного автомобиля и делим на его скорость.</p>
           <div class="equation-box">
             \[
-              t_{ij}=\frac{60\cdot \alpha\cdot d_{ij}}{v}
+              t_{ij}^{(k)}=\frac{60\cdot \alpha_k\cdot d_{ij}}{v_k},
+              \qquad
+              d_{ij}=\sqrt{(X_i-X_j)^2+(Y_i-Y_j)^2}
             \]
-            <div class="equation-translation"><strong>Где:</strong> \(d_{ij}\) — расстояние между точками, \(\alpha\) — коэффициент объезда, \(v\) — скорость автомобиля.</div>
+            <div class="equation-translation"><strong>Здесь:</strong> \(d_{ij}\) — прямое расстояние в км; \(\alpha_k\) — поправка на непрямолинейность пути автомобиля \(k\); \(v_k\) — его скорость в км/ч. Множитель 60 переводит часы в минуты.</div>
           </div>
-          <div class="substitution" id="timeExample"></div>
+          <div class="concrete-example" id="timeExample"></div>
         </div>
       </article>
 
       <article class="matrix-section">
-        <div class="matrix-heading"><div><div class="section-number">2</div><h3>Матрица времени поездок</h3></div><p>Строка — откуда едем, столбец — куда. Значения указаны в минутах.</p></div>
+        <div class="matrix-heading">
+          <div><div class="section-number">2</div><h3>Получаем матрицу времени</h3></div>
+          <p>В каждой ячейке — время движения из строки в столбец. Матрица своя для каждого автомобиля.</p>
+        </div>
+        <div class="matrix-vehicle-tabs" id="matrixVehicleTabs"></div>
+        <div class="matrix-vehicle-info" id="matrixVehicleInfo"></div>
         <div class="table-scroll"><table class="time-matrix" id="timeMatrix"></table></div>
-        <p class="matrix-explain">Например, число в строке «Склад» и столбце «Заказ 2» — расчётное время поездки со склада к этому клиенту.</p>
+        <p class="matrix-explain">Эта матрица — исходные данные для следующего алгоритма. Например, значение \(t_{2,5}^{(1)}\) будет добавлено к времени уже пройденного пути, если машина 1 едет от заказа 2 к заказу 5.</p>
       </article>
 
-      <article class="explanation-block objective-block">
+      <article class="explanation-block">
         <div class="explanation-number">3</div>
         <div class="explanation-content">
-          <h3>Что мы минимизируем?</h3>
-          <p>Время одного маршрута — это путь от склада к первому клиенту, между всеми следующими клиентами и обратно на склад.</p>
+          <h3>Как из матрицы получить время целого маршрута?</h3>
+          <p>Для заданного порядка адресов складываем время каждого участка: выезд со склада, поездки между заказами и возвращение.</p>
           <div class="equation-box">
             \[
-              T(P)=t_{0,\pi_1}+\sum_{s=1}^{m-1}t_{\pi_s,\pi_{s+1}}+t_{\pi_m,0}
+              T_k(P)=t_{0,\pi_1}^{(k)}
+              +\sum_{s=1}^{m-1}t_{\pi_s,\pi_{s+1}}^{(k)}
+              +t_{\pi_m,0}^{(k)}
             \]
           </div>
-          <p class="plain-translation">Автомобили движутся одновременно, поэтому все доставки завершатся тогда, когда вернётся последняя машина. Минимизируем максимальную продолжительность маршрута:</p>
-          <div class="equation-box main-equation">
-            \[
-              \boxed{\min T_{\mathrm{завершения}}=\min\limits_{P_1,\ldots,P_K}\max_{k=1,\ldots,K}T(P_k)}
-            \]
-          </div>
+          <div class="example-chain" id="routeExample"></div>
         </div>
       </article>
 
-      <article class="constraints-block">
+      <article class="explanation-block">
         <div class="explanation-number">4</div>
         <div class="explanation-content">
-          <h3>Какие правила нельзя нарушать?</h3>
-          <div class="rule-list">
-            <div class="rule"><span class="rule-icon">1</span><div><strong>Каждый заказ доставляется ровно один раз.</strong><p>Нельзя пропустить адрес или назначить его двум автомобилям.</p></div></div>
-            <div class="rule"><span class="rule-icon">2</span><div><strong>Количество маршрутов не больше числа машин.</strong><p>Если доступно \(K\) автомобилей, то используем от одного до \(K\) маршрутов.</p></div></div>
-            <div class="rule"><span class="rule-icon">3</span><div><strong>Каждый маршрут начинается и заканчивается на складе.</strong><p>Автомобиль возвращается в исходную точку после последней доставки.</p></div></div>
-          </div>
-          <div class="equation-box constraints-equation">
+          <h3>Наша цель и ограничения</h3>
+          <p>Все машины начинают движение одновременно. Поэтому доставки завершатся, когда вернётся последняя машина. Минимизируем длительность самого длинного маршрута.</p>
+          <div class="equation-box objective-equation">
             \[
-              \begin{aligned}
-                \min\; &M \\
-                \sum_{r\ni i} z_r &=1, && i=1,\ldots,6 \\
-                \sum_{r\in R} z_r &\leq K \\
-                M &\geq c_r z_r, && r\in R \\
-                z_r &\in\{0,1\}
-              \end{aligned}
+              \min T_{\mathrm{завершения}}
+              =\min_{P_1,\ldots,P_K}\max_{k=1,\ldots,K}T_k(P_k)
             \]
-            <div class="equation-translation"><strong>Здесь:</strong> R — все возможные маршруты от склада и обратно; cᵣ — время маршрута; zᵣ = 1, если маршрут выбран; M — время завершения всех доставок. Условие M ≥ cᵣ действует для каждого выбранного маршрута, поэтому M не меньше времени возвращения любой машины.</div>
+          </div>
+          <div class="rule-list">
+            <div class="rule"><span class="rule-icon">1</span><div><strong>Каждый заказ назначается ровно один раз.</strong><p>Нельзя пропустить адрес или назначить его двум автомобилям.</p></div></div>
+            <div class="rule"><span class="rule-icon">2</span><div><strong>Каждая машина получает не больше одного маршрута.</strong><p>Часть автомобилей может остаться неиспользованной.</p></div></div>
+            <div class="rule"><span class="rule-icon">3</span><div><strong>Каждый маршрут начинается и заканчивается на складе.</strong><p>После последнего заказа автомобиль возвращается в исходную точку.</p></div></div>
           </div>
         </div>
       </article>
 
-      <div class="model-summary">
-        <strong>Итак, задача относится к дискретной комбинаторной оптимизации — это задача маршрутизации транспортных средств (VRP).</strong>
-        <p>Нужно выбрать набор замкнутых маршрутов, который покрывает все адреса и использует не больше доступного количества автомобилей.</p>
-      </div>
-      <div class="stage-actions"><button class="button button-back" data-back="0" type="button">← Изменить условие</button><button class="button button-primary" id="toSearchButton" type="button">Далее: найти маршруты →</button></div>
+      <article class="dp-bridge">
+        <div class="bridge-heading"><span class="bridge-icon">↓</span><div><strong>Что алгоритм должен найти?</strong><p>Не просто порядок адресов, а лучший маршрут для каждого возможного набора заказов и затем лучшее распределение этих наборов между машинами.</p></div></div>
+        <div class="bridge-flow">
+          <div><span>Матрицы времени</span><strong>\(t_{ij}^{(k)}\)</strong></div>
+          <span class="flow-arrow">→</span>
+          <div><span>Лучший маршрут</span><strong>\(T_k(S)\)</strong></div>
+          <span class="flow-arrow">→</span>
+          <div><span>Распределение</span><strong>\(F_k(S)\)</strong></div>
+          <span class="flow-arrow">→</span>
+          <div><span>Ответ</span><strong>\(T^*\)</strong></div>
+        </div>
+      </article>
+
+      <div class="stage-actions"><button class="button button-back" data-back="0" type="button">← Изменить условие</button><button class="button button-primary" id="toAlgorithmButton" type="button">Перейти к алгоритмам →</button></div>
     </section>
 
     <section class="stage" id="stage-2">
-      <div class="stage-heading">
+      <div class="stage-heading compact-heading">
         <div class="stage-kicker">ШАГ 3 ИЗ 4</div>
-        <h2>Ищем лучший вариант</h2>
-        <p>Проверим допустимые распределения заказов и порядки посещения. Для шести заказов это можно сделать точным перебором всех вариантов.</p>
+        <h2>Как алгоритм находит оптимум</h2>
+        <p>Сначала — точное решение динамическим программированием. Затем — независимая эвристика для сравнения.</p>
       </div>
 
-      <div class="method-intro">
-        <div>
-          <div class="method-label">ОСНОВНОЙ МЕТОД</div>
-          <h3>Полный перебор допустимых маршрутов</h3>
-          <p>Для каждого варианта вычисляем длительность каждого маршрута. Так как машины едут одновременно, время завершения доставки — самый долгий из выбранных маршрутов. Сохраняем вариант, у которого это время меньше.</p>
+      <article class="method-block exact-method">
+        <div class="method-header">
+          <div class="method-label">ТОЧНЫЙ МЕТОД · ГЛАВНОЕ РЕШЕНИЕ</div>
+          <h3>Динамическое программирование</h3>
+          <p>Используем алгоритм Беллмана — Хелда — Карпа. Он не перебирает все готовые планы целиком: сохраняет лучшие результаты для уже рассчитанных подмножеств и использует их повторно.</p>
         </div>
-        <div class="candidate-total"><strong id="candidateTotal">2 520</strong><span>вариантов<br>нужно проверить</span></div>
-      </div>
 
-      <div class="algorithm-steps">
-        <div class="algorithm-step"><span>1</span><div><strong>Распределить заказы</strong><p>Определить, какие заказы достанутся каждой машине.</p></div></div>
-        <div class="algorithm-step"><span>2</span><div><strong>Перебрать порядок посещения</strong><p>Проверить разные последовательности адресов внутри маршрута.</p></div></div>
-        <div class="algorithm-step"><span>3</span><div><strong>Посчитать время</strong><p>Найти самый долгий маршрут: машины едут одновременно, и все доставки завершатся после возвращения последней машины.</p></div></div>
-        <div class="algorithm-step"><span>4</span><div><strong>Оставить лучший вариант</strong><p>Сравнить с текущим минимумом и сохранить меньшее значение.</p></div></div>
-      </div>
-
-      <div class="search-panel">
-        <div class="search-topline"><div><div class="method-label">ВЫПОЛНЕНИЕ АЛГОРИТМА</div><h3 id="searchTitle">Готовы проверить варианты?</h3></div><span class="search-count" id="searchCount">0 / 2 520</span></div>
-        <div class="progress-track"><div class="progress-bar" id="searchProgress"></div></div>
-        <div class="equation-box search-equation">
-          \(T^{(q)}=\max_k T(P_k^{(q)});\quad T_{\min}=\min_q T^{(q)}\)
-          <div class="equation-translation">Для каждого варианта q находим максимальную длительность маршрута. Это время возвращения последней машины. Если оно меньше текущего минимума, сохраняем новый лучший вариант.</div>
-        </div>
-        <div class="search-live">
-          <div class="live-map-wrap"><svg id="searchMap" class="route-map" viewBox="0 0 800 480" role="img" aria-label="Текущий лучший найденный план маршрутов"></svg></div>
-          <div class="live-stats">
-            <div class="live-stat"><span>Лучшее время на данный момент</span><strong id="bestSoFar">—</strong></div>
-            <div class="live-stat"><span>Проверено вариантов</span><strong id="checkedCount">0</strong></div>
-            <div class="live-stat"><span>Номер проверяемого варианта</span><strong id="currentCandidate">—</strong></div>
-            <div class="live-stat"><span>Время последнего варианта</span><strong id="currentCandidateTime">—</strong></div>
+        <div class="dp-stage-card">
+          <div class="dp-stage-title"><span class="dp-stage-number">A</span><div><strong>Этап A. Лучший маршрут для каждого набора заказов</strong><p>Считаем отдельно для каждой машины, потому что скорости и коэффициенты у машин разные.</p></div></div>
+          <div class="equation-box">
+            \[
+              D_k(S,j)=\min_{i\in S\setminus\{j\}}
+              \left[D_k(S\setminus\{j\},i)+t_{ij}^{(k)}\right]
+            \]
+            \[
+              T_k(S)=\min_{j\in S}\left[D_k(S,j)+t_{j0}^{(k)}\right]
+            \]
           </div>
+          <div class="formula-meaning">
+            <strong>Как читать формулу?</strong>
+            <p>\(D_k(S,j)\) — лучшее время, чтобы выехать со склада, посетить все заказы из набора \(S\) и закончить у заказа \(j\). Чтобы вычислить его, берём уже найденное время для меньшего набора без \(j\) и добавляем время переезда \(t_{ij}^{(k)}\). В конце добавляем возвращение на склад — получаем \(T_k(S)\).</p>
+          </div>
+          <div class="concrete-example" id="heldKarpExample"></div>
         </div>
-        <div class="search-explanation" id="searchExplanation">Нажмите кнопку. Счётчик будет показывать, сколько вариантов проверено, а схема — лучший маршрут, найденный к этому моменту.</div>
-        <button class="button button-primary search-button" id="startSearchButton" type="button">Запустить полный перебор <span>→</span></button>
-      </div>
 
-      <div class="algorithm-comparison-intro">
-        <h3>Зачем сравнивать с другим способом?</h3>
-        <p>Дополнительно посчитаем быстрый эвристический вариант: ближайший сосед и дешёвая вставка. Он быстрее, но не гарантирует глобальный минимум. Сравнение покажет, зачем нужен точный перебор.</p>
-      </div>
-      <div class="stage-actions"><button class="button button-back" data-back="1" type="button">← К математической модели</button><button class="button button-primary" id="toResultButton" type="button" disabled>Посмотреть результат →</button></div>
+        <div class="dp-connector"><span>Все значения \(T_k(S)\) передаём на следующий этап ↓</span></div>
+
+        <div class="dp-stage-card">
+          <div class="dp-stage-title"><span class="dp-stage-number">B</span><div><strong>Этап B. Распределение наборов между автомобилями</strong><p>Теперь известна стоимость маршрута для любой машины и любого набора заказов. Осталось решить, кому какой набор поручить.</p></div></div>
+          <div class="equation-box">
+            \[
+              F_k(S)=\min_{A\subseteq S}
+              \max\left(F_{k-1}(S\setminus A),T_k(A)\right)
+            \]
+            \[
+              F_0(\varnothing)=0,\qquad
+              F_k(\varnothing)=0
+            \]
+          </div>
+          <div class="formula-meaning">
+            <strong>Что происходит здесь?</strong>
+            <p>\(A\) — набор заказов, который отдаём автомобилю \(k\). Остальные заказы \(S\setminus A\) уже распределены между предыдущими машинами. Сравниваем длительности двух частей и берём максимум, потому что машины едут одновременно. Из всех вариантов распределения выбираем тот, у которого этот максимум минимален.</p>
+          </div>
+          <div class="concrete-example" id="assignmentExample"></div>
+        </div>
+
+        <div class="dp-final-equation">
+          \[
+            \boxed{T^*=F_K(\{1,\ldots,n\})}
+          \]
+          <p>Это минимальное время, за которое все автомобили успеют выполнить доставку и вернуться на склад.</p>
+        </div>
+
+        <div class="algorithm-run">
+          <div class="run-header"><div><div class="method-label">ЗАПУСК ТОЧНОГО АЛГОРИТМА</div><h3 id="dpRunTitle">Готовы заполнить таблицы динамического программирования?</h3></div><span class="run-status" id="dpRunStatus">Ожидание</span></div>
+          <div class="progress-part">
+            <div class="progress-label"><strong>Этап A · маршруты для подмножеств</strong><span id="routeDpCount">0</span></div>
+            <div class="progress-track"><div class="progress-bar" id="routeDpProgress"></div></div>
+          </div>
+          <div class="progress-part">
+            <div class="progress-label"><strong>Этап B · распределение между машинами</strong><span id="assignDpCount">0</span></div>
+            <div class="progress-track"><div class="progress-bar secondary-progress" id="assignDpProgress"></div></div>
+          </div>
+          <div class="dp-live-state" id="dpLiveState">Здесь будет показано, какое подмножество и для какой машины сейчас рассчитывается.</div>
+          <button class="button button-primary" id="startExactButton" type="button">Запустить динамическое программирование →</button>
+        </div>
+      </article>
+
+      <article class="method-block heuristic-method">
+        <div class="method-header">
+          <div class="method-label">ЭВРИСТИЧЕСКИЙ МЕТОД · ДЛЯ СРАВНЕНИЯ</div>
+          <h3>Метод экономии Кларка — Райта</h3>
+          <p>Эвристика начинает с отдельного маршрута для каждого заказа и объединяет маршруты там, где это даёт наибольшую экономию времени. Она быстрее, но не гарантирует глобальный оптимум.</p>
+        </div>
+        <div class="equation-box">
+          \[
+            s_{ij}=\bar t_{0i}+\bar t_{0j}-\bar t_{ij}
+          \]
+        </div>
+        <div class="formula-meaning">
+          <strong>Пример смысла экономии</strong>
+          <p>Если два заказа обслуживать отдельно, машина едет склад → i → склад и склад → j → склад. Если объединить их в один маршрут склад → i → j → склад, участок между \(i\) и \(j\) заменяет два возврата на склад. Разница — экономия \(s_{ij}\).</p>
+          <p>Черта над \(t\) означает среднее время по автомобилям. Это нужно, чтобы построить общий порядок объединения, даже если у машин разная скорость. После объединения мы отдельно назначаем полученные маршруты машинам с учётом их индивидуального времени.</p>
+        </div>
+        <div class="savings-preview" id="savingsPreview"><p>Таблица экономии и шаги объединения появятся после запуска точного алгоритма.</p></div>
+      </article>
+
+      <div class="stage-actions"><button class="button button-back" data-back="1" type="button">← К математической модели</button><button class="button button-primary" id="toResultButton" type="button" disabled>Перейти к результатам →</button></div>
     </section>
 
     <section class="stage" id="stage-3">
-      <div class="stage-heading">
+      <div class="stage-heading compact-heading">
         <div class="stage-kicker">ШАГ 4 ИЗ 4</div>
-        <h2>Оптимальный план доставки</h2>
-        <p>Все допустимые варианты проверены. Ниже — маршруты, после которых последняя машина возвращается на склад раньше всего.</p>
+        <h2>Найденное распределение маршрутов</h2>
       </div>
 
       <div class="result-summary">
         <div class="result-main"><span>Минимальное время завершения доставки</span><strong id="resultTotal">—</strong><em>минут от общего старта до возврата последней машины</em></div>
-        <div class="result-side"><span>Проверено вариантов</span><strong id="resultChecked">—</strong><span>Лучшее найдено точным перебором</span></div>
+        <div class="result-side"><span>Рассчитано состояний DP</span><strong id="resultStates">—</strong><span>Маршрутная и распределительная части</span></div>
       </div>
 
       <div class="result-map-panel">
-        <div class="result-panel-heading"><h3>Кто куда едет</h3><p>Цветом показан маршрут каждого автомобиля.</p></div>
+        <div class="result-panel-heading"><h3>Оптимальные маршруты</h3><p>Цветом показана последовательность адресов каждой машины.</p></div>
         <div class="result-map-wrap"><svg id="resultMap" class="route-map" viewBox="0 0 800 480" role="img" aria-label="Найденные оптимальные маршруты доставки"></svg></div>
         <div class="map-legend" id="resultLegend"></div>
       </div>
-
       <div class="route-details" id="routeDetails"></div>
 
-      <div class="comparison-result">
-        <div class="comparison-title"><div><div class="method-label">СРАВНЕНИЕ МЕТОДОВ</div><h3>Точный перебор и эвристика</h3></div><span class="comparison-badge">Контроль результата</span></div>
+      <article class="result-bridge">
+        <div class="bridge-heading"><span class="bridge-icon">✓</span><div><strong>Как получился итоговый ответ</strong><p>Для каждой машины динамическое программирование выбрало лучший маршрут для назначенного ей набора. Затем сравнили время всех машин.</p></div></div>
+        <div id="finalDpExplanation" class="final-dp-explanation"></div>
+      </article>
+
+      <article class="savings-result">
+        <div class="result-panel-heading"><div><div class="method-label">ВТОРОЙ СПОСОБ</div><h3>Как сработал метод Кларка — Райта</h3></div></div>
+        <p class="savings-intro">Сначала считаем экономию для пар заказов. Затем берём пары с наибольшей экономией и объединяем маршруты, если оба заказа находятся на внешних концах разных маршрутов. Останавливаемся, когда осталось не больше маршрутов, чем автомобилей.</p>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>Шаг</th><th>Пара заказов</th><th>Экономия, мин.</th><th>Результат объединения</th></tr></thead><tbody id="savingsTable"></tbody></table></div>
+        <div id="heuristicRoutes" class="heuristic-routes"></div>
+      </article>
+
+      <article class="comparison-result">
+        <div class="comparison-title"><div><div class="method-label">СРАВНЕНИЕ МЕТОДОВ</div><h3>Точный ответ и эвристическое решение</h3></div></div>
         <div class="comparison-columns">
-          <div><span>Точный перебор</span><strong id="exactComparison">—</strong><p>Проверены все допустимые варианты. Найден глобальный минимум.</p></div>
-          <div><span>Эвристический метод</span><strong id="heuristicComparison">—</strong><p id="heuristicMethod">Быстро строит один допустимый вариант, но не гарантирует оптимальность.</p></div>
-          <div><span>Разница</span><strong id="differenceComparison">—</strong><p>Насколько эвристический маршрут дольше оптимального.</p></div>
+          <div><span>Динамическое программирование</span><strong id="exactComparison">—</strong><p>Точный оптимум для заданной модели и ограничений.</p></div>
+          <div><span>Кларк — Райт</span><strong id="heuristicComparison">—</strong><p>Допустимый план, построенный по наибольшей экономии.</p></div>
+          <div><span>Разница</span><strong id="differenceComparison">—</strong><p>Насколько эвристический план дольше точного.</p></div>
         </div>
-      </div>
+      </article>
 
       <div class="result-conclusion" id="resultConclusion"></div>
-      <div class="stage-actions"><button class="button button-back" data-back="2" type="button">← Посмотреть поиск</button><button class="button button-primary" id="newExperimentButton" type="button">Изменить условия и решить снова ↻</button></div>
+      <div class="stage-actions"><button class="button button-back" data-back="2" type="button">← Вернуться к алгоритмам</button><button class="button button-primary" id="newExperimentButton" type="button">Изменить условия и пересчитать ↻</button></div>
     </section>
 
-    <footer class="page-footer"><span>Практическая работа по дисциплине «Методы оптимизации»</span><span>Учебная модель · Все времена расчётные</span></footer>
+    <footer class="page-footer"><span>Практическая работа по дисциплине «Методы оптимизации»</span><span>Условная модель · Расчёты выполняются в браузере</span></footer>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
