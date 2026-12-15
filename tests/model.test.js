@@ -104,3 +104,61 @@ test("cloneScenario does not mutate the source object", function () {
   copy.channels[0].scale = 999;
   assert.equal(baseScenario.channels[0].scale, 10);
 });
+
+test("the default campaign scenario solves in every optimization mode", function () {
+  const scenario = {
+    budget: 300,
+    mode: "conversions",
+    balanceWeight: 0.5,
+    channels: [
+      { name: "A", scale: 30, sensitivity: 0.035, rate: 0.025, min: 10, max: 160 },
+      { name: "B", scale: 25, sensitivity: 0.05, rate: 0.032, min: 10, max: 150 },
+      { name: "C", scale: 22, sensitivity: 0.065, rate: 0.04, min: 10, max: 130 }
+    ]
+  };
+  for (const mode of ["reach", "conversions", "balanced"]) {
+    const current = cloneScenario(scenario);
+    current.mode = mode;
+    const result = solveOptimization(current);
+    assert.ok(Math.abs(result.summary.totalBudget - 300) < 1e-6);
+    assert.ok(result.summary.reach > 0);
+    assert.ok(result.summary.conversions > 0);
+    assert.equal(result.kkt.allValid, true, "KKT check failed in mode " + mode);
+  }
+});
+
+test("balanced objective endpoints agree with the corresponding single KPI mode", function () {
+  const reach = cloneScenario(baseScenario);
+  reach.mode = "reach";
+  const reachResult = solveOptimization(reach);
+  const reachBalanced = cloneScenario(baseScenario);
+  reachBalanced.mode = "balanced";
+  reachBalanced.balanceWeight = 1;
+  const reachBalancedResult = solveOptimization(reachBalanced);
+  reachResult.allocations.forEach(function (value, index) {
+    assert.ok(Math.abs(value - reachBalancedResult.allocations[index]) < 1e-6);
+  });
+
+  const conversions = cloneScenario(baseScenario);
+  conversions.mode = "conversions";
+  const conversionResult = solveOptimization(conversions);
+  const conversionBalanced = cloneScenario(baseScenario);
+  conversionBalanced.mode = "balanced";
+  conversionBalanced.balanceWeight = 0;
+  const conversionBalancedResult = solveOptimization(conversionBalanced);
+  conversionResult.allocations.forEach(function (value, index) {
+    assert.ok(Math.abs(value - conversionBalancedResult.allocations[index]) < 1e-6);
+  });
+});
+
+test("budget sensitivity sweep returns valid allocations for each scenario", function () {
+  const results = [30, 45, 60, 75, 90].map(function (budget) {
+    const scenario = cloneScenario(baseScenario);
+    scenario.budget = budget;
+    return solveOptimization(scenario);
+  });
+  results.forEach(function (result) {
+    assert.ok(Math.abs(result.summary.totalBudget - result.scenario.budget) < 1e-6);
+    assert.equal(result.kkt.allValid, true);
+  });
+});
