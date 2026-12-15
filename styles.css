@@ -268,7 +268,18 @@ h1 { margin: 8px 0 8px; font: 800 29px Manrope,sans-serif; letter-spacing: -.9px
   .metric-grid { grid-template-columns: repeat(2,1fr); }
 }
 @media (max-width: 650px) {
-  .sidebar { display: none; }
+  .app-shell { display: block; }
+  .sidebar { display: flex; position: sticky; top: 0; z-index: 10; width: 100%; height: auto; min-height: 0; padding: 10px 12px 8px; box-shadow: 0 4px 15px rgba(20,35,60,.08); }
+  .sidebar-heading { justify-content: flex-start; padding: 0 2px 9px; }
+  .sidebar-heading > div:last-child { display: block; }
+  .course-mark { width: 32px; height: 32px; border-radius: 9px; font-size: 12px; }
+  .sidebar-title { font-size: 11px; }
+  .sidebar-subtitle { font-size: 9px; margin-top: 2px; }
+  .main-nav { display: flex; overflow-x: auto; gap: 5px; padding: 0 0 2px; scrollbar-width: thin; }
+  .nav-link { display: inline-flex; flex: 0 0 auto; justify-content: flex-start; padding: 8px 10px; white-space: nowrap; font-size: 10px; }
+  .nav-link span:last-child { display: inline; }
+  .nav-number { display: none; }
+  .sidebar-caption, .sidebar-bottom { display: none; }
   .topbar { height: 56px; padding: 0 15px; }
   .breadcrumb { font-size: 9px; }
   .topbar-actions { gap: 8px; }
