@@ -16,5 +16,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check src/model.js && node --check src/app.js
       - name: Run mathematical tests
         run: npm test
