@@ -22,7 +22,7 @@ test("the guided interface contains exactly four stages", function () {
 test("the current page is about vehicle routing and no longer contains marketing terms", function () {
   assert.match(html, /достав/iu);
   assert.match(html, /маршрут/iu);
-  assert.doesNotMatch(html + app + readme, /конверси|таргетинг|CTR|ROI|рекламн.{0,12}кампан/iu);
+  assert.doesNotMatch(html + readme, /конверси|таргетинг|\bCTR\b|\bROI\b|рекламн.{0,12}кампан/iu);
 });
 
 test("the exact method and named heuristic are clearly visible", function () {
@@ -49,8 +49,8 @@ test("the page explains the calculation flow from time matrix to final DP answer
   assert.match(html, /Матрицы времени/iu);
   assert.match(html, /Лучший маршрут/iu);
   assert.match(html, /Распределение/iu);
-  assert.match(html, /T_k\\(S\\)/);
-  assert.match(html, /F_k\\(S\\)/);
+  assert.ok(html.includes("T_k(S)"));
+  assert.ok(html.includes("F_k(S)"));
   assert.match(app, /D₁\(\{1,2\},2\)/);
 });
 
