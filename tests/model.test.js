@@ -32,6 +32,19 @@ test("travel time uses distance, detour factor and average speed", function () {
   assert.ok(Math.abs(matrix[0][1] - 15) < 1e-10);
 });
 
+test("a plan completion time is the longest route when vehicles operate in parallel", function () {
+  const matrix = [
+    [0, 2, 3, 3],
+    [2, 0, 5, 5],
+    [3, 5, 0, 4],
+    [3, 5, 4, 0]
+  ];
+  const plan = evaluatePlan([[1], [2, 3]], matrix);
+  assert.deepEqual(plan.routeTimes, [4, 10]);
+  assert.equal(plan.totalTime, 10);
+  assert.equal(plan.sumRouteTime, 14);
+});
+
 test("a route includes the trip from depot and return to depot", function () {
   const matrix = [
     [0, 5, 6],
@@ -61,6 +74,17 @@ test("exact enumeration always returns a valid plan within the fleet limit", fun
   assert.ok(best.routes.length <= 2);
 });
 
+test("the default layout benefits from parallel vehicles and has a known optimum", function () {
+  const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
+  let best = null;
+  enumeratePlans(6, 2).forEach(function (candidate) {
+    const plan = evaluatePlan(candidate.routes, matrix);
+    if (!best || plan.totalTime < best.totalTime) best = plan;
+  });
+  assert.equal(best.routes.length, 2);
+  assert.ok(Math.abs(best.totalTime - 73.5113499603) < 0.02);
+});
+
 test("heuristic plan is feasible and cannot beat the exact global minimum", function () {
   const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
   const candidates = enumeratePlans(6, 2);
@@ -71,6 +95,7 @@ test("heuristic plan is feasible and cannot beat the exact global minimum", func
   const heuristic = heuristicPlan(6, 2, matrix);
   assert.equal(validatePlan(heuristic, 6, 2), true);
   assert.ok(heuristic.totalTime + 1e-9 >= exact);
+  assert.ok(heuristic.totalTime > exact + 1);
 });
 
 test("every order is visited exactly once in a feasible plan", function () {
