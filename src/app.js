@@ -227,6 +227,8 @@ function toModel() {
     buildScenario();
     renderMatrix();
     renderMap("editableMap", [], true);
+    unlockedStage = Math.max(unlockedStage, 1);
+    updateStageNavigation();
     goToStage(1);
   } catch (error) {
     notify(error.message);
