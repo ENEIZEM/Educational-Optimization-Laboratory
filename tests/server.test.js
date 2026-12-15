@@ -52,7 +52,7 @@ test("local preview server serves the application, ES modules and 404 responses"
     const moduleResponse = await fetch(baseUrl + "/src/app.js");
     assert.equal(moduleResponse.status, 200);
     assert.match(moduleResponse.headers.get("content-type") || "", /javascript/);
-    assert.match(await moduleResponse.text(), /solveOptimization/);
+    assert.match(await moduleResponse.text(), /enumeratePlans/);
 
     const missingResponse = await fetch(baseUrl + "/not-found.js");
     assert.equal(missingResponse.status, 404);
