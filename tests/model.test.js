@@ -60,6 +60,7 @@ test("minimum and maximum channel bounds are respected", function () {
 
 test("insufficient budget is rejected with a useful validation error", function () {
   const scenario = cloneScenario(baseScenario);
+  scenario.channels.forEach(function (channel) { channel.min = 5; });
   scenario.budget = 9;
   assert.match(validateScenario(scenario).join(" "), /недостаточно/i);
   assert.throws(function () { solveOptimization(scenario); }, /Бюджета недостаточно/i);
