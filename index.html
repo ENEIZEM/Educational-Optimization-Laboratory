@@ -213,11 +213,15 @@
           <div class="dp-stage-title"><span class="dp-stage-number">A</span><div><strong>Этап A. Лучший маршрут для каждого набора заказов</strong><p>Считаем отдельно для каждой машины, потому что скорости и коэффициенты у машин разные.</p></div></div>
           <div class="equation-box">
             \[
+              D_k(\{j\},j)=t_{0j}^{(k)}
+            \]
+            \[
               D_k(S,j)=\min_{i\in S\setminus\{j\}}
               \left[D_k(S\setminus\{j\},i)+t_{ij}^{(k)}\right]
             \]
             \[
-              T_k(S)=\min_{j\in S}\left[D_k(S,j)+t_{j0}^{(k)}\right]
+              T_k(S)=\min_{j\in S}\left[D_k(S,j)+t_{j0}^{(k)}\right],
+              \qquad T_k(\varnothing)=0
             \]
           </div>
           <div class="formula-meaning">
@@ -238,7 +242,7 @@
             \]
             \[
               F_0(\varnothing)=0,\qquad
-              F_k(\varnothing)=0
+              F_0(S)=\infty\;(S\ne\varnothing),\qquad F_k(\varnothing)=0
             \]
           </div>
           <div class="formula-meaning">
