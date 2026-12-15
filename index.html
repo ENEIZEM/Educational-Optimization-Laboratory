@@ -3,270 +3,249 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17243b">
-  <meta name="description" content="Учебное веб-приложение по дисциплине «Методы оптимизации»: оптимизация рекламной кампании в социальных сетях.">
+  <meta name="theme-color" content="#f6f4ee">
+  <meta name="description" content="Учебная работа по методам оптимизации: точный поиск оптимальных маршрутов доставки при ограниченном автопарке.">
   <title>Практическая работа — Методы оптимизации</title>
   <link rel="stylesheet" href="styles.css">
   <script>
     window.MathJax = {
       tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
-      svg: { fontCache: 'global' },
+      chtml: { scale: 1.08 },
       options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
     };
   </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="sidebar-heading">
-        <div class="course-mark">МО</div>
-        <div>
-          <div class="sidebar-title">Методы оптимизации</div>
-          <div class="sidebar-subtitle">Практическая работа</div>
-        </div>
-      </div>
-      <div class="sidebar-caption">РАБОЧАЯ ОБЛАСТЬ</div>
-      <nav class="main-nav" aria-label="Разделы приложения">
-        <button class="nav-link active" data-view="scenario"><span class="nav-number">01</span><span>Параметры задачи</span></button>
-        <button class="nav-link" data-view="model"><span class="nav-number">02</span><span>Математическая модель</span></button>
-        <button class="nav-link" data-view="solution"><span class="nav-number">03</span><span>Ход решения</span></button>
-        <button class="nav-link" data-view="results"><span class="nav-number">04</span><span>Результаты</span></button>
-        <button class="nav-link" data-view="experiments"><span class="nav-number">05</span><span>Эксперименты</span></button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div class="case-chip"><span class="case-dot"></span><span>Кейс 04 · Высокая сложность</span></div>
-        <div class="sidebar-footnote">Оптимизация рекламной кампании в социальных сетях</div>
-      </div>
-    </aside>
-
-    <div class="workspace">
-      <header class="topbar">
-        <div class="breadcrumb"><span>Практическая работа</span><span class="breadcrumb-separator">/</span><strong id="currentSection">Параметры задачи</strong></div>
-        <div class="topbar-actions">
-          <span class="status-indicator" id="runStatus"><span></span> Расчёт не запускался</span>
-          <button class="button button-quiet button-small" id="resetButton" type="button">Сбросить параметры</button>
-        </div>
-      </header>
-
-      <main class="content">
-        <section class="view active" id="view-scenario" aria-labelledby="scenarioTitle">
-          <div class="page-heading">
-            <div>
-              <div class="eyebrow">КЕЙС 04 · ОПТИМИЗАЦИЯ РЕКЛАМНОЙ КАМПАНИИ</div>
-              <h1 id="scenarioTitle">Параметры задачи</h1>
-              <p class="page-lede">Задайте бюджет и характеристики рекламных каналов. Приложение построит математическую модель и найдёт оптимальное распределение средств.</p>
-            </div>
-            <div class="heading-tag"><span class="tag-dot"></span> Интерактивная модель</div>
-          </div>
-
-          <div class="summary-strip">
-            <div class="summary-item"><div class="summary-icon icon-blue">₽</div><div><div class="summary-label">Общий бюджет</div><div class="summary-value" id="summaryBudget">300 тыс. ₽</div></div></div>
-            <div class="summary-item"><div class="summary-icon icon-purple">◫</div><div><div class="summary-label">Рекламные каналы</div><div class="summary-value">3 канала</div></div></div>
-            <div class="summary-item"><div class="summary-icon icon-green">∑</div><div><div class="summary-label">Критерий</div><div class="summary-value" id="summaryObjective">Максимум конверсий</div></div></div>
-          </div>
-
-          <div class="scenario-layout">
-            <div class="panel panel-main">
-              <div class="panel-heading">
-                <div><div class="panel-kicker">ИСХОДНЫЕ ДАННЫЕ</div><h2>Параметры рекламной кампании</h2></div>
-                <span class="panel-index">01 / 03</span>
-              </div>
-              <div class="field-grid">
-                <label class="field-block">
-                  <span class="field-label">Общий рекламный бюджет</span>
-                  <span class="input-with-unit"><input id="budgetInput" type="number" min="1" max="1000000" step="10" value="300" inputmode="decimal"><span>тыс. ₽</span></span>
-                  <span class="field-help">Сумма, которую можно распределить между каналами.</span>
-                </label>
-                <label class="field-block">
-                  <span class="field-label">Критерий оптимизации</span>
-                  <select id="objectiveInput" class="select-input">
-                    <option value="conversions">Максимум конверсий</option>
-                    <option value="reach">Максимум охвата</option>
-                    <option value="balanced">Баланс охвата и конверсий</option>
-                  </select>
-                  <span class="field-help">Выбранный показатель будет максимизироваться.</span>
-                </label>
-              </div>
-              <div class="balance-control" id="balanceControl" hidden>
-                <div class="balance-topline"><label for="balanceInput" class="field-label">Приоритет охвата в общей цели</label><strong id="balanceValue">50%</strong></div>
-                <input id="balanceInput" class="range-input" type="range" min="0" max="100" step="5" value="50">
-                <div class="range-labels"><span>Только конверсии</span><span>Только охват</span></div>
-              </div>
-
-              <div class="section-divider"></div>
-              <div class="channel-heading-row">
-                <div><div class="panel-kicker">СТРУКТУРА КАМПАНИИ</div><h3>Характеристики каналов</h3></div>
-                <span class="muted-pill">Учебные данные</span>
-              </div>
-              <div id="channelEditor" class="channel-list"></div>
-
-              <div class="note-box">
-                <div class="note-icon">i</div>
-                <div><strong>Обратите внимание</strong><p>Все коэффициенты условные и используются для учебного моделирования. Охват измеряется в тысячах контактов, бюджет — в тысячах рублей. Пересечение аудиторий между каналами не учитывается.</p></div>
-              </div>
-              <div class="form-actions">
-                <button class="button button-primary" id="solveButton" type="button"><span>Выполнить оптимизацию</span><span class="button-arrow">→</span></button>
-                <span class="action-hint">Расчёт выполняется в браузере</span>
-              </div>
-              <div class="validation-message" id="validationMessage" role="alert"></div>
-            </div>
-
-            <aside class="side-panels">
-              <div class="panel context-panel">
-                <div class="panel-kicker">ПОСТАНОВКА ЗАДАЧИ</div>
-                <h3>Что требуется найти?</h3>
-                <p>Определить расходы по каждому рекламному каналу так, чтобы выбранный показатель кампании был максимальным при заданном бюджете и допустимых пределах расходов.</p>
-                <div class="mini-equation">x₁ + x₂ + x₃ ≤ B</div>
-                <div class="context-footer"><span class="check-mark">✓</span> Ограниченный ресурс — бюджет</div>
-              </div>
-              <div class="panel constraints-panel">
-                <div class="panel-kicker">ПРОВЕРКА ОГРАНИЧЕНИЙ</div>
-                <h3>Допустимость условий</h3>
-                <div class="constraint-row"><span>Минимальные расходы</span><strong id="minBudgetLabel">60 тыс. ₽</strong></div>
-                <div class="constraint-row"><span>Максимальная ёмкость</span><strong id="maxBudgetLabel">440 тыс. ₽</strong></div>
-                <div class="constraint-row"><span>Заданный бюджет</span><strong id="inputBudgetLabel">300 тыс. ₽</strong></div>
-                <div class="constraint-state" id="constraintState"><span class="state-dot"></span><span>Условия допустимы</span></div>
-              </div>
-              <div class="panel hint-panel">
-                <div class="hint-symbol">✦</div>
-                <div><strong>Как устроена модель</strong><p>Отклик каждого канала растёт с бюджетом, но постепенно замедляется. Поэтому равномерное или пропорциональное распределение не обязательно будет оптимальным.</p></div>
-              </div>
-            </aside>
-          </div>
-        </section>
-
-        <section class="view" id="view-model" aria-labelledby="modelTitle">
-          <div class="page-heading">
-            <div><div class="eyebrow">МАТЕМАТИЧЕСКАЯ ПОСТАНОВКА</div><h1 id="modelTitle">Математическая модель</h1><p class="page-lede">От экономической формулировки к целевой функции, ограничениям и условиям оптимальности.</p></div>
-            <div class="heading-tag"><span class="tag-dot"></span> Формализация задачи</div>
-          </div>
-          <div class="model-grid">
-            <article class="panel model-card wide-card">
-              <div class="model-card-heading"><span class="formula-number">01</span><div><h2>Переменные решения</h2><p>Что именно выбирает алгоритм?</p></div></div>
-              <div class="formula-display">\[x_i\;—\;\text{расходы на канал }i,\quad i=1,2,3\]</div>
-              <p class="model-explain">Переменные \(x_1,x_2,x_3\) показывают, сколько тысяч рублей направить в каждый канал. Значения не могут быть отрицательными и ограничены установленными минимумами и максимумами.</p>
-            </article>
-            <article class="panel model-card">
-              <div class="model-card-heading"><span class="formula-number">02</span><div><h2>Функция отклика</h2><p>Как расходы превращаются в охват?</p></div></div>
-              <div class="formula-display">\[R_i(x_i)=A_i\ln(1+b_i x_i)\]</div>
-              <p class="model-explain">Логарифмическая зависимость описывает убывающую предельную отдачу: дополнительные вложения продолжают увеличивать охват, но каждый следующий шаг даёт меньший прирост.</p>
-            </article>
-            <article class="panel model-card">
-              <div class="model-card-heading"><span class="formula-number">03</span><div><h2>Конверсии</h2><p>Ожидаемое число целевых действий</p></div></div>
-              <div class="formula-display">\[L_i(x_i)=1000\,p_i R_i(x_i)\]</div>
-              <p class="model-explain">Коэффициент \(p_i\) — условная доля контактов, приводящих к целевому действию. Охват дан в тысячах контактов, поэтому умножение на 1000 переводит результат в количество конверсий.</p>
-            </article>
-            <article class="panel model-card wide-card">
-              <div class="model-card-heading"><span class="formula-number">04</span><div><h2>Целевая функция</h2><p>Критерий, который максимизирует алгоритм</p></div></div>
-              <div class="formula-display" id="modelObjectiveFormula">\[\max Z=\sum_{i=1}^{3} a_i\ln(1+b_i x_i)\]</div>
-              <div class="model-explain" id="modelObjectiveExplanation">Для максимизации конверсий коэффициент \(a_i=1000p_iA_i\). Для других критериев коэффициенты пересчитываются автоматически.</div>
-            </article>
-            <article class="panel model-card wide-card">
-              <div class="model-card-heading"><span class="formula-number">05</span><div><h2>Система ограничений</h2><p>Допустимая область решений</p></div></div>
-              <div class="formula-display" id="modelConstraintsFormula">\[\begin{aligned}x_1+x_2+x_3&\leq B,\\l_i&\leq x_i\leq u_i,\quad i=1,2,3.\end{aligned}\]</div>
-              <p class="model-explain">Сумма расходов не превышает бюджет. Для каждого канала заданы нижняя и верхняя границы расходов. Все коэффициенты берутся из формы исходных данных.</p>
-            </article>
-            <article class="panel model-card">
-              <div class="model-card-heading"><span class="formula-number">06</span><div><h2>Предельная эффективность</h2><p>Производная целевой функции</p></div></div>
-              <div class="formula-display">\[\frac{\partial Z}{\partial x_i}=\frac{a_i b_i}{1+b_i x_i}\]</div>
-              <p class="model-explain">Производная показывает прирост целевого показателя при небольшом увеличении бюджета канала.</p>
-            </article>
-            <article class="panel model-card">
-              <div class="model-card-heading"><span class="formula-number">07</span><div><h2>Условие KKT</h2><p>Баланс предельной отдачи</p></div></div>
-              <div class="formula-display">\[\frac{a_i b_i}{1+b_i x_i}=\lambda\]</div>
-              <p class="model-explain">Для каналов, не упирающихся в границы, оптимум достигается при равной предельной эффективности. На активных границах выполняются соответствующие неравенства KKT.</p>
-            </article>
-          </div>
-          <div class="theory-callout"><div class="theory-icon">∑</div><div><strong>Почему существует глобальный максимум?</strong><p>При \(a_i&gt;0\) и \(b_i&gt;0\) каждая логарифмическая функция строго вогнута. Ограничения линейные, а допустимая область выпуклая и ограниченная. Поэтому при допустимых исходных данных найденная точка является глобальным оптимумом; при строгой вогнутости решение единственно.</p></div></div>
-          <div class="model-footer"><span class="muted-text">Формулы автоматически обновляются при изменении параметров задачи.</span><button class="button button-secondary" data-go="solution" type="button">Перейти к решению <span>→</span></button></div>
-        </section>
-
-        <section class="view" id="view-solution" aria-labelledby="solutionTitle">
-          <div class="page-heading">
-            <div><div class="eyebrow">ЧИСЛЕННЫЙ МЕТОД · KKT · БИСЕКЦИЯ</div><h1 id="solutionTitle">Ход решения</h1><p class="page-lede">Пошаговое выполнение алгоритма с формулами, подстановкой фактических значений и промежуточными вычислениями.</p></div>
-            <div class="heading-tag"><span class="tag-dot"></span> Пошаговый режим</div>
-          </div>
-          <div class="panel stepper-panel">
-            <div class="stepper-top"><div><div class="panel-kicker">ПОСЛЕДОВАТЕЛЬНОСТЬ РЕШЕНИЯ</div><h2 id="stepTitle">Подготовка задачи</h2></div><div class="step-counter"><strong id="stepNumber">01</strong><span id="stepTotal">/ 08</span></div></div>
-            <div class="progress-track"><div class="progress-fill" id="stepProgress"></div></div>
-            <div class="step-layout">
-              <div class="step-main">
-                <div class="step-description" id="stepDescription"></div>
-                <div class="step-equation-label">МАТЕМАТИЧЕСКАЯ ЗАПИСЬ</div>
-                <div class="step-equation" id="stepEquation"></div>
-                <div class="step-calculation-label">ПОДСТАНОВКА И ВЫЧИСЛЕНИЕ</div>
-                <div class="step-calculation" id="stepCalculation"></div>
-                <div class="step-conclusion" id="stepConclusion"></div>
-              </div>
-              <aside class="step-side">
-                <div class="side-illustration" id="stepIllustration"></div>
-                <div class="side-lesson"><div class="lesson-icon">?</div><div><strong>Что означает этот шаг?</strong><p id="stepMeaning"></p></div></div>
-              </aside>
-            </div>
-            <div class="stepper-controls">
-              <button class="button button-quiet" id="prevStep" type="button">← Назад</button>
-              <div class="stepper-center"><button class="button button-quiet" id="autoSteps" type="button">▶ Автопоказ</button><span id="autoStatus">Ручное управление</span></div>
-              <button class="button button-primary" id="nextStep" type="button">Следующий шаг <span>→</span></button>
-            </div>
-          </div>
-          <div class="panel iteration-panel">
-            <div class="panel-heading"><div><div class="panel-kicker">ЧИСЛЕННЫЙ ПОИСК</div><h2>Итерации метода бисекции</h2><p class="panel-subtitle">Интервал для множителя Лагранжа последовательно сужается.</p></div><span class="muted-pill" id="iterationCount">Ожидание расчёта</span></div>
-            <div class="table-wrap">
-              <table class="data-table"><thead><tr><th>Итерация</th><th>λ (середина)</th><th>Расходы, тыс. ₽</th><th>Отклонение от бюджета</th></tr></thead><tbody id="iterationTable"><tr><td colspan="4" class="empty-cell">Запустите оптимизацию, чтобы увидеть итерации.</td></tr></tbody></table>
-            </div>
-          </div>
-        </section>
-
-        <section class="view" id="view-results" aria-labelledby="resultsTitle">
-          <div class="page-heading">
-            <div><div class="eyebrow">ИТОГОВЫЙ РАСЧЁТ</div><h1 id="resultsTitle">Результаты оптимизации</h1><p class="page-lede">Оптимальное распределение бюджета, ожидаемые показатели каналов и проверка найденного решения.</p></div>
-            <div class="heading-tag"><span class="tag-dot"></span> Итоговый отчёт</div>
-          </div>
-          <div class="result-placeholder" id="resultPlaceholder"><div class="placeholder-icon">∑</div><h2>Результаты пока не рассчитаны</h2><p>Перейдите к параметрам задачи и нажмите «Выполнить оптимизацию».</p><button class="button button-primary" data-go="scenario" type="button">К параметрам задачи →</button></div>
-          <div id="resultsContent" hidden>
-            <div class="metric-grid">
-              <div class="metric-card"><div class="metric-label">Использовано бюджета</div><div class="metric-value" id="metricSpend">—</div><div class="metric-foot" id="metricSpendFoot">из общего бюджета</div></div>
-              <div class="metric-card metric-highlight"><div class="metric-label">Суммарный охват</div><div class="metric-value" id="metricReach">—</div><div class="metric-foot">тыс. контактов без дедупликации</div></div>
-              <div class="metric-card"><div class="metric-label">Ожидаемые конверсии</div><div class="metric-value" id="metricConversions">—</div><div class="metric-foot">целевые действия</div></div>
-              <div class="metric-card"><div class="metric-label">Множитель Лагранжа λ</div><div class="metric-value metric-lambda" id="metricLambda">—</div><div class="metric-foot">предельная ценность бюджета</div></div>
-            </div>
-            <div class="results-grid">
-              <article class="panel chart-panel"><div class="panel-heading"><div><div class="panel-kicker">ОПТИМАЛЬНОЕ РАСПРЕДЕЛЕНИЕ</div><h2>Рекламный бюджет по каналам</h2></div><span class="muted-pill">тыс. ₽</span></div><div id="allocationChart" class="chart-container"></div><div class="chart-legend" id="allocationLegend"></div></article>
-              <article class="panel chart-panel"><div class="panel-heading"><div><div class="panel-kicker">ЭФФЕКТИВНОСТЬ</div><h2>Ожидаемый отклик каналов</h2></div><span class="muted-pill">охват, тыс.</span></div><div id="responseChart" class="chart-container"></div><div class="chart-caption">Точка на каждой кривой соответствует найденному бюджету канала.</div></article>
-            </div>
-            <article class="panel breakdown-panel"><div class="panel-heading"><div><div class="panel-kicker">ДЕТАЛИЗАЦИЯ</div><h2>Показатели по каждому каналу</h2></div><span class="muted-pill">Оптимальный план</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Канал</th><th>Бюджет, тыс. ₽</th><th>Доля бюджета</th><th>Охват, тыс.</th><th>Конверсии, шт.</th><th>Предельная отдача</th></tr></thead><tbody id="resultTable"></tbody></table></div></article>
-            <div class="results-grid comparison-grid">
-              <article class="panel verification-panel"><div class="panel-kicker">ПРОВЕРКА ОПТИМАЛЬНОСТИ</div><h2>Условия KKT</h2><div id="kktChecks"></div></article>
-              <article class="panel verification-panel"><div class="panel-kicker">СРАВНЕНИЕ АЛГОРИТМОВ</div><h2>Бисекция и сеточный перебор</h2><div id="algorithmComparison"></div></article>
-            </div>
-            <div class="result-actions"><button class="button button-secondary" data-go="solution" type="button">Посмотреть ход решения</button><button class="button button-primary" data-go="experiments" type="button">Перейти к экспериментам →</button></div>
-          </div>
-        </section>
-
-        <section class="view" id="view-experiments" aria-labelledby="experimentsTitle">
-          <div class="page-heading">
-            <div><div class="eyebrow">ИССЛЕДОВАНИЕ ЧУВСТВИТЕЛЬНОСТИ</div><h1 id="experimentsTitle">Экспериментальная лаборатория</h1><p class="page-lede">Изменяйте бюджет и критерий оптимизации, чтобы исследовать, как исходные условия влияют на структуру рекламной кампании.</p></div>
-            <div class="heading-tag"><span class="tag-dot"></span> Сценарный анализ</div>
-          </div>
-          <div class="experiment-intro-grid">
-            <article class="panel experiment-control">
-              <div class="panel-kicker">СЕРИЯ ЭКСПЕРИМЕНТОВ</div><h2>Как меняется решение при росте бюджета?</h2>
-              <p>Приложение повторно решит задачу для нескольких значений бюджета, сохраняя остальные параметры текущего сценария.</p>
-              <label class="field-block"><span class="field-label">Диапазон относительно текущего бюджета</span><select id="sweepRange" class="select-input"><option value="wide">От 60% до 140%</option><option value="narrow">От 80% до 120%</option><option value="full">От минимального до максимального бюджета</option></select></label>
-              <button class="button button-primary" id="runSweepButton" type="button">Провести серию экспериментов →</button>
-              <div class="experiment-hint">Каждая точка графика — отдельная задача оптимизации, решённая тем же методом бисекции.</div>
-            </article>
-            <article class="panel experiment-concept"><div class="concept-icon">↗</div><div class="panel-kicker">ЧТО АНАЛИЗИРУЕМ</div><h3>Предельная отдача бюджета</h3><p>При увеличении общего бюджета оптимальный план может менять не только абсолютные расходы, но и доли отдельных каналов. Это связано с различной скоростью насыщения аудитории.</p><div class="mini-equation">∂Z / ∂xᵢ = λ</div></article>
-          </div>
-          <div class="panel experiment-chart-panel"><div class="panel-heading"><div><div class="panel-kicker">РЕЗУЛЬТАТЫ СЕРИИ</div><h2>Оптимальное распределение при разных бюджетах</h2></div><span class="muted-pill">тыс. ₽</span></div><div id="sweepChart" class="chart-container large-chart"><div class="empty-state">Запустите серию экспериментов, чтобы построить график.</div></div><div id="sweepLegend" class="chart-legend"></div></div>
-          <div class="panel experiment-table-panel"><div class="panel-heading"><div><div class="panel-kicker">ЧИСЛЕННЫЕ РЕЗУЛЬТАТЫ</div><h2>Таблица экспериментов</h2></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Бюджет, тыс. ₽</th><th>Канал A</th><th>Канал B</th><th>Канал C</th><th>Охват, тыс.</th><th>Конверсии</th></tr></thead><tbody id="sweepTable"><tr><td colspan="6" class="empty-cell">Данные появятся после запуска серии.</td></tr></tbody></table></div></div>
-        </section>
-
-        <footer class="content-footer"><span>Учебная модель · Методы оптимизации</span><span>Все расчёты выполняются локально в браузере</span></footer>
-      </main>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="course-name"><span class="course-symbol">МО</span><span>Методы оптимизации</span></div>
+      <div class="header-meta">Практическая работа <span class="meta-separator">·</span> Кейс 05</div>
     </div>
-  </div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div class="eyebrow">КЕЙС 05 · ОПТИМИЗАЦИЯ ДОСТАВКИ</div>
+      <h1>Как развезти все заказы<br class="desktop-break"> с минимальным временем в пути?</h1>
+      <p class="intro-text">Со склада нужно доставить заказы клиентам. Автомобилей мало, адресов несколько. Нужно распределить заказы по машинам и выбрать порядок посещения адресов так, чтобы суммарное время всех поездок было минимальным.</p>
+    </section>
+
+    <nav class="step-navigation" aria-label="Этапы решения">
+      <button class="stage-link active" data-stage="0" type="button"><span class="stage-number">1</span><span>Условие задачи</span></button>
+      <span class="stage-connector"></span>
+      <button class="stage-link" data-stage="1" type="button" disabled><span class="stage-number">2</span><span>Математическая модель</span></button>
+      <span class="stage-connector"></span>
+      <button class="stage-link" data-stage="2" type="button" disabled><span class="stage-number">3</span><span>Поиск маршрутов</span></button>
+      <span class="stage-connector"></span>
+      <button class="stage-link" data-stage="3" type="button" disabled><span class="stage-number">4</span><span>Результат</span></button>
+    </nav>
+
+    <section class="stage active" id="stage-0">
+      <div class="stage-heading">
+        <div class="stage-kicker">ШАГ 1 ИЗ 4</div>
+        <h2>Сначала зададим условия</h2>
+        <p>На схеме показан склад и шесть адресов доставки. Перетаскивайте точки заказов — так можно изменить расположение клиентов и проверить, как это повлияет на маршруты.</p>
+      </div>
+
+      <div class="problem-layout">
+        <div class="map-panel">
+          <div class="panel-topline"><h3>Схема расположения адресов</h3><span class="map-note">Учебная схема, не навигационная карта</span></div>
+          <div class="map-wrap" id="editableMapWrap">
+            <svg id="editableMap" class="route-map editable-map" viewBox="0 0 800 480" role="img" aria-label="Схематическое расположение склада и шести точек доставки"></svg>
+          </div>
+          <div class="map-legend">
+            <span><i class="legend-depot"></i> Склад</span>
+            <span><i class="legend-client"></i> Адрес доставки</span>
+            <span class="drag-hint">↔ Перемещайте точки мышью или пальцем</span>
+          </div>
+        </div>
+
+        <aside class="problem-settings">
+          <div class="settings-section">
+            <div class="section-number">01</div>
+            <div>
+              <h3>Автопарк</h3>
+              <p>Сколько автомобилей доступно для доставки?</p>
+              <div class="choice-row" role="group" aria-label="Количество автомобилей">
+                <button class="choice-button" data-vehicles="1" type="button">1 автомобиль</button>
+                <button class="choice-button selected" data-vehicles="2" type="button">2 автомобиля</button>
+              </div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-number">02</div>
+            <div class="setting-fields">
+              <label for="speedInput">Средняя скорость движения</label>
+              <div class="number-field"><input id="speedInput" type="number" min="5" max="90" value="30"><span>км/ч</span></div>
+              <p>Одинаковая для всех участков дороги.</p>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="section-number">03</div>
+            <div class="setting-fields">
+              <label for="detourInput">Коэффициент объезда</label>
+              <div class="number-field"><input id="detourInput" type="number" min="1" max="2.5" step="0.05" value="1.25"><span>×</span></div>
+              <p>Учитывает, что путь по улицам длиннее прямой линии.</p>
+            </div>
+          </div>
+          <div class="assumption-note">
+            <strong>Что примем для учебной задачи</strong>
+            <p>Каждая машина выезжает со склада и возвращается на склад. Один заказ нельзя разделить между машинами. Время разгрузки не учитывается.</p>
+          </div>
+          <button class="button button-primary button-wide" id="toModelButton" type="button">Далее: построить модель <span>→</span></button>
+        </aside>
+      </div>
+      <div class="reset-row"><button class="text-button" id="resetPointsButton" type="button">Вернуть исходное расположение точек</button></div>
+    </section>
+
+    <section class="stage" id="stage-1">
+      <div class="stage-heading">
+        <div class="stage-kicker">ШАГ 2 ИЗ 4</div>
+        <h2>Переводим условие на язык математики</h2>
+        <p>Для начала посчитаем время между каждой парой адресов. Затем запишем, что именно должен минимизировать алгоритм и какие правила он обязан соблюдать.</p>
+      </div>
+
+      <article class="explanation-block">
+        <div class="explanation-number">1</div>
+        <div class="explanation-content">
+          <h3>Время поездки между двумя точками</h3>
+          <p>Сначала измеряем расстояние между адресами. Затем учитываем среднюю скорость и поправку на извилистость дорог.</p>
+          <div class="equation-box">
+            \[
+              t_{ij}=\frac{60\cdot \alpha\cdot d_{ij}}{v}
+            \]
+            <div class="equation-translation"><strong>Где:</strong> \(d_{ij}\) — расстояние между точками, \(\alpha\) — коэффициент объезда, \(v\) — скорость автомобиля.</div>
+          </div>
+          <div class="substitution" id="timeExample"></div>
+        </div>
+      </article>
+
+      <article class="matrix-section">
+        <div class="matrix-heading"><div><div class="section-number">2</div><h3>Матрица времени поездок</h3></div><p>Строка — откуда едем, столбец — куда. Значения указаны в минутах.</p></div>
+        <div class="table-scroll"><table class="time-matrix" id="timeMatrix"></table></div>
+        <p class="matrix-explain">Например, число в строке «Склад» и столбце «Заказ 2» — расчётное время поездки со склада к этому клиенту.</p>
+      </article>
+
+      <article class="explanation-block objective-block">
+        <div class="explanation-number">3</div>
+        <div class="explanation-content">
+          <h3>Что мы минимизируем?</h3>
+          <p>Время одного маршрута — это путь от склада к первому клиенту, между всеми следующими клиентами и обратно на склад.</p>
+          <div class="equation-box">
+            \[
+              T(P)=t_{0,\pi_1}+\sum_{s=1}^{m-1}t_{\pi_s,\pi_{s+1}}+t_{\pi_m,0}
+            \]
+          </div>
+          <p class="plain-translation">Искомый ответ — набор маршрутов для всех автомобилей с наименьшей суммой времени:</p>
+          <div class="equation-box main-equation">
+            \[
+              \boxed{\min T_{\mathrm{общ}}=\sum_{k=1}^{K}T(P_k)}
+            \]
+          </div>
+        </div>
+      </article>
+
+      <article class="constraints-block">
+        <div class="explanation-number">4</div>
+        <div class="explanation-content">
+          <h3>Какие правила нельзя нарушать?</h3>
+          <div class="rule-list">
+            <div class="rule"><span class="rule-icon">1</span><div><strong>Каждый заказ доставляется ровно один раз.</strong><p>Нельзя пропустить адрес или назначить его двум автомобилям.</p></div></div>
+            <div class="rule"><span class="rule-icon">2</span><div><strong>Количество маршрутов не больше числа машин.</strong><p>Если доступно \(K\) автомобилей, то используем от одного до \(K\) маршрутов.</p></div></div>
+            <div class="rule"><span class="rule-icon">3</span><div><strong>Каждый маршрут начинается и заканчивается на складе.</strong><p>Автомобиль возвращается в исходную точку после последней доставки.</p></div></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="model-summary">
+        <strong>Итак, задача относится к дискретной комбинаторной оптимизации — это задача маршрутизации транспортных средств (VRP).</strong>
+        <p>Нужно выбрать набор замкнутых маршрутов, который покрывает все адреса и использует не больше доступного количества автомобилей.</p>
+      </div>
+      <div class="stage-actions"><button class="button button-back" data-back="0" type="button">← Изменить условие</button><button class="button button-primary" id="toSearchButton" type="button">Далее: найти маршруты →</button></div>
+    </section>
+
+    <section class="stage" id="stage-2">
+      <div class="stage-heading">
+        <div class="stage-kicker">ШАГ 3 ИЗ 4</div>
+        <h2>Ищем лучший вариант</h2>
+        <p>Проверим допустимые распределения заказов и порядки посещения. Для шести заказов это можно сделать точным перебором всех вариантов.</p>
+      </div>
+
+      <div class="method-intro">
+        <div>
+          <div class="method-label">ОСНОВНОЙ МЕТОД</div>
+          <h3>Полный перебор допустимых маршрутов</h3>
+          <p>Для каждого варианта вычисляем общее время поездки. Запоминаем самый быстрый вариант и после проверки всех вариантов получаем глобальный минимум для заданной модели.</p>
+        </div>
+        <div class="candidate-total"><strong id="candidateTotal">2 520</strong><span>вариантов<br>нужно проверить</span></div>
+      </div>
+
+      <div class="algorithm-steps">
+        <div class="algorithm-step"><span>1</span><div><strong>Распределить заказы</strong><p>Определить, какие заказы достанутся каждой машине.</p></div></div>
+        <div class="algorithm-step"><span>2</span><div><strong>Перебрать порядок посещения</strong><p>Проверить разные последовательности адресов внутри маршрута.</p></div></div>
+        <div class="algorithm-step"><span>3</span><div><strong>Посчитать время</strong><p>Сложить время всех участков маршрутов обеих машин.</p></div></div>
+        <div class="algorithm-step"><span>4</span><div><strong>Оставить лучший вариант</strong><p>Сравнить с текущим минимумом и сохранить меньшее значение.</p></div></div>
+      </div>
+
+      <div class="search-panel">
+        <div class="search-topline"><div><div class="method-label">ВЫПОЛНЕНИЕ АЛГОРИТМА</div><h3 id="searchTitle">Готовы проверить варианты?</h3></div><span class="search-count" id="searchCount">0 / 2 520</span></div>
+        <div class="progress-track"><div class="progress-bar" id="searchProgress"></div></div>
+        <div class="search-live">
+          <div class="live-map-wrap"><svg id="searchMap" class="route-map" viewBox="0 0 800 480" role="img" aria-label="Текущий лучший найденный план маршрутов"></svg></div>
+          <div class="live-stats">
+            <div class="live-stat"><span>Лучшее время на данный момент</span><strong id="bestSoFar">—</strong></div>
+            <div class="live-stat"><span>Проверено вариантов</span><strong id="checkedCount">0</strong></div>
+            <div class="live-stat"><span>Текущий вариант</span><strong id="currentCandidate">—</strong></div>
+          </div>
+        </div>
+        <div class="search-explanation" id="searchExplanation">Нажмите кнопку. Счётчик будет показывать, сколько вариантов проверено, а схема — лучший маршрут, найденный к этому моменту.</div>
+        <button class="button button-primary search-button" id="startSearchButton" type="button">Запустить полный перебор <span>→</span></button>
+      </div>
+
+      <div class="algorithm-comparison-intro">
+        <h3>Зачем сравнивать с другим способом?</h3>
+        <p>Дополнительно посчитаем быстрый эвристический вариант: ближайший сосед и дешёвая вставка. Он быстрее, но не гарантирует глобальный минимум. Сравнение покажет, зачем нужен точный перебор.</p>
+      </div>
+      <div class="stage-actions"><button class="button button-back" data-back="1" type="button">← К математической модели</button><button class="button button-primary" id="toResultButton" type="button" disabled>Посмотреть результат →</button></div>
+    </section>
+
+    <section class="stage" id="stage-3">
+      <div class="stage-heading">
+        <div class="stage-kicker">ШАГ 4 ИЗ 4</div>
+        <h2>Оптимальный план доставки</h2>
+        <p>Все допустимые варианты проверены. Ниже — маршруты с минимальным суммарным временем для заданного расположения адресов.</p>
+      </div>
+
+      <div class="result-summary">
+        <div class="result-main"><span>Минимальное суммарное время</span><strong id="resultTotal">—</strong><em>минут на все маршруты</em></div>
+        <div class="result-side"><span>Проверено вариантов</span><strong id="resultChecked">—</strong><span>Лучшее найдено точным перебором</span></div>
+      </div>
+
+      <div class="result-map-panel">
+        <div class="result-panel-heading"><h3>Кто куда едет</h3><p>Цветом показан маршрут каждого автомобиля.</p></div>
+        <div class="result-map-wrap"><svg id="resultMap" class="route-map" viewBox="0 0 800 480" role="img" aria-label="Найденные оптимальные маршруты доставки"></svg></div>
+        <div class="map-legend" id="resultLegend"></div>
+      </div>
+
+      <div class="route-details" id="routeDetails"></div>
+
+      <div class="comparison-result">
+        <div class="comparison-title"><div><div class="method-label">СРАВНЕНИЕ МЕТОДОВ</div><h3>Точный перебор и эвристика</h3></div><span class="comparison-badge">Контроль результата</span></div>
+        <div class="comparison-columns">
+          <div><span>Точный перебор</span><strong id="exactComparison">—</strong><p>Проверены все допустимые варианты. Найден глобальный минимум.</p></div>
+          <div><span>Эвристический метод</span><strong id="heuristicComparison">—</strong><p id="heuristicMethod">Быстро строит один допустимый вариант, но не гарантирует оптимальность.</p></div>
+          <div><span>Разница</span><strong id="differenceComparison">—</strong><p>Насколько эвристический маршрут дольше оптимального.</p></div>
+        </div>
+      </div>
+
+      <div class="result-conclusion" id="resultConclusion"></div>
+      <div class="stage-actions"><button class="button button-back" data-back="2" type="button">← Посмотреть поиск</button><button class="button button-primary" id="newExperimentButton" type="button">Изменить условия и решить снова ↻</button></div>
+    </section>
+
+    <footer class="page-footer"><span>Практическая работа по дисциплине «Методы оптимизации»</span><span>Учебная модель · Все времена расчётные</span></footer>
+  </main>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="src/app.js"></script>
 </body>
