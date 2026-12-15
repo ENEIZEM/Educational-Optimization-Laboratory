@@ -155,6 +155,17 @@
             <div class="rule"><span class="rule-icon">2</span><div><strong>Количество маршрутов не больше числа машин.</strong><p>Если доступно \(K\) автомобилей, то используем от одного до \(K\) маршрутов.</p></div></div>
             <div class="rule"><span class="rule-icon">3</span><div><strong>Каждый маршрут начинается и заканчивается на складе.</strong><p>Автомобиль возвращается в исходную точку после последней доставки.</p></div></div>
           </div>
+          <div class="equation-box constraints-equation">
+            \\[
+              \\begin{aligned}
+                \\min\; &\\sum_{r\\in R} c_r z_r \\\\
+                \\sum_{r\\ni i} z_r &=1, && i=1,\\ldots,6 \\\\
+                \\sum_{r\\in R} z_r &\\leq K \\\\
+                z_r &\\in\\{0,1\\}
+              \\end{aligned}
+            \\]
+            <div class="equation-translation"><strong>Здесь:</strong> R — все возможные маршруты от склада и обратно; cᵣ — время маршрута; zᵣ = 1, если маршрут выбран. Первая строка ограничений гарантирует, что каждый заказ попадёт ровно в один маршрут; вторая ограничивает число машин.</div>
+          </div>
         </div>
       </article>
 
@@ -191,12 +202,17 @@
       <div class="search-panel">
         <div class="search-topline"><div><div class="method-label">ВЫПОЛНЕНИЕ АЛГОРИТМА</div><h3 id="searchTitle">Готовы проверить варианты?</h3></div><span class="search-count" id="searchCount">0 / 2 520</span></div>
         <div class="progress-track"><div class="progress-bar" id="searchProgress"></div></div>
+        <div class="equation-box search-equation">
+          \\(T^{(q)}=T(P_1^{(q)})+T(P_2^{(q)});\\quad T_{\\min}=\\min_q T^{(q)}\\)
+          <div class="equation-translation">Для каждого варианта q складываем время всех выбранных маршрутов. Если сумма меньше текущего минимума, сохраняем новый лучший вариант.</div>
+        </div>
         <div class="search-live">
           <div class="live-map-wrap"><svg id="searchMap" class="route-map" viewBox="0 0 800 480" role="img" aria-label="Текущий лучший найденный план маршрутов"></svg></div>
           <div class="live-stats">
             <div class="live-stat"><span>Лучшее время на данный момент</span><strong id="bestSoFar">—</strong></div>
             <div class="live-stat"><span>Проверено вариантов</span><strong id="checkedCount">0</strong></div>
-            <div class="live-stat"><span>Текущий вариант</span><strong id="currentCandidate">—</strong></div>
+            <div class="live-stat"><span>Номер проверяемого варианта</span><strong id="currentCandidate">—</strong></div>
+            <div class="live-stat"><span>Время последнего варианта</span><strong id="currentCandidateTime">—</strong></div>
           </div>
         </div>
         <div class="search-explanation" id="searchExplanation">Нажмите кнопку. Счётчик будет показывать, сколько вариантов проверено, а схема — лучший маршрут, найденный к этому моменту.</div>
