@@ -95,5 +95,5 @@ test("invalid speed and road detour are rejected", function () {
 });
 
 test("the exact-search guard limits the demonstration to a manageable number of orders", function () {
-  assert.throws(function () { enumeratePlans(9, 2); }, /от 1 до 8 заказов/i);
+  assert.throws(function () { enumeratePlans(9, 2); }, /от 1 до 6 заказов/i);
 });
