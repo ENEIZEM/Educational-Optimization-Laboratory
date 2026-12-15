@@ -144,37 +144,37 @@
           <div class="model-grid">
             <article class="panel model-card wide-card">
               <div class="model-card-heading"><span class="formula-number">01</span><div><h2>Переменные решения</h2><p>Что именно выбирает алгоритм?</p></div></div>
-              <div class="formula-display">\\[x_i\\;—\\;\\text{расходы на канал }i,\\quad i=1,2,3\\]</div>
+              <div class="formula-display">\[x_i\;—\;\text{расходы на канал }i,\quad i=1,2,3\]</div>
               <p class="model-explain">Переменные \(x_1,x_2,x_3\) показывают, сколько тысяч рублей направить в каждый канал. Значения не могут быть отрицательными и ограничены установленными минимумами и максимумами.</p>
             </article>
             <article class="panel model-card">
               <div class="model-card-heading"><span class="formula-number">02</span><div><h2>Функция отклика</h2><p>Как расходы превращаются в охват?</p></div></div>
-              <div class="formula-display">\\[R_i(x_i)=A_i\\ln(1+b_i x_i)\\]</div>
+              <div class="formula-display">\[R_i(x_i)=A_i\ln(1+b_i x_i)\]</div>
               <p class="model-explain">Логарифмическая зависимость описывает убывающую предельную отдачу: дополнительные вложения продолжают увеличивать охват, но каждый следующий шаг даёт меньший прирост.</p>
             </article>
             <article class="panel model-card">
               <div class="model-card-heading"><span class="formula-number">03</span><div><h2>Конверсии</h2><p>Ожидаемое число целевых действий</p></div></div>
-              <div class="formula-display">\\[L_i(x_i)=1000\\,p_i R_i(x_i)\\]</div>
+              <div class="formula-display">\[L_i(x_i)=1000\,p_i R_i(x_i)\]</div>
               <p class="model-explain">Коэффициент \(p_i\) — условная доля контактов, приводящих к целевому действию. Охват дан в тысячах контактов, поэтому умножение на 1000 переводит результат в количество конверсий.</p>
             </article>
             <article class="panel model-card wide-card">
               <div class="model-card-heading"><span class="formula-number">04</span><div><h2>Целевая функция</h2><p>Критерий, который максимизирует алгоритм</p></div></div>
-              <div class="formula-display" id="modelObjectiveFormula">\\[\\max Z=\\sum_{i=1}^{3} a_i\\ln(1+b_i x_i)\\]</div>
+              <div class="formula-display" id="modelObjectiveFormula">\[\max Z=\sum_{i=1}^{3} a_i\ln(1+b_i x_i)\]</div>
               <div class="model-explain" id="modelObjectiveExplanation">Для максимизации конверсий коэффициент \(a_i=1000p_iA_i\). Для других критериев коэффициенты пересчитываются автоматически.</div>
             </article>
             <article class="panel model-card wide-card">
               <div class="model-card-heading"><span class="formula-number">05</span><div><h2>Система ограничений</h2><p>Допустимая область решений</p></div></div>
-              <div class="formula-display" id="modelConstraintsFormula">\\[\\begin{aligned}x_1+x_2+x_3&\\leq B,\\\\l_i&\\leq x_i\\leq u_i,\\quad i=1,2,3.\\end{aligned}\\]</div>
+              <div class="formula-display" id="modelConstraintsFormula">\[\begin{aligned}x_1+x_2+x_3&\leq B,\\l_i&\leq x_i\leq u_i,\quad i=1,2,3.\end{aligned}\]</div>
               <p class="model-explain">Сумма расходов не превышает бюджет. Для каждого канала заданы нижняя и верхняя границы расходов. Все коэффициенты берутся из формы исходных данных.</p>
             </article>
             <article class="panel model-card">
               <div class="model-card-heading"><span class="formula-number">06</span><div><h2>Предельная эффективность</h2><p>Производная целевой функции</p></div></div>
-              <div class="formula-display">\\[\\frac{\\partial Z}{\\partial x_i}=\\frac{a_i b_i}{1+b_i x_i}\\]</div>
+              <div class="formula-display">\[\frac{\partial Z}{\partial x_i}=\frac{a_i b_i}{1+b_i x_i}\]</div>
               <p class="model-explain">Производная показывает прирост целевого показателя при небольшом увеличении бюджета канала.</p>
             </article>
             <article class="panel model-card">
               <div class="model-card-heading"><span class="formula-number">07</span><div><h2>Условие KKT</h2><p>Баланс предельной отдачи</p></div></div>
-              <div class="formula-display">\\[\\frac{a_i b_i}{1+b_i x_i}=\\lambda\\]</div>
+              <div class="formula-display">\[\frac{a_i b_i}{1+b_i x_i}=\lambda\]</div>
               <p class="model-explain">Для каналов, не упирающихся в границы, оптимум достигается при равной предельной эффективности. На активных границах выполняются соответствующие неравенства KKT.</p>
             </article>
           </div>
