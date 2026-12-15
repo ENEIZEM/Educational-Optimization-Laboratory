@@ -60,8 +60,8 @@ export function permutations(values) {
 }
 
 export function enumeratePlans(customerCount, maxVehicles) {
-  if (!Number.isInteger(customerCount) || customerCount < 1 || customerCount > 8) {
-    throw new Error("Для учебного точного перебора выберите от 1 до 8 заказов.");
+  if (!Number.isInteger(customerCount) || customerCount < 1 || customerCount > 6) {
+    throw new Error("Для учебного точного перебора выберите от 1 до 6 заказов.");
   }
   if (![1, 2].includes(maxVehicles)) {
     throw new Error("В этой демонстрационной модели предусмотрено от 1 до 2 автомобилей.");
