@@ -13,7 +13,8 @@ import {
   solveExact,
   solveClarkeWright,
   teachingExample,
-  validatePlan
+  validatePlan,
+  validateScenario
 } from "../src/model.js";
 
 const points5 = [DEFAULT_POINTS[0], ...clonePoints(DEFAULT_POINTS.slice(1, 6))];
