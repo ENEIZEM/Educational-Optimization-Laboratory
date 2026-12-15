@@ -173,9 +173,11 @@ export async function solveExact(points, vehicles, onProgress) {
 
     for (let mask = 1; mask <= fullMask; mask += 1) {
       let remaining = mask;
+      let lastProcessed = -1;
       while (remaining) {
         const bit = remaining & -remaining;
         const last = 31 - Math.clz32(bit);
+        lastProcessed = last;
         const stateIndex = mask * customerCount + last;
 
         if (mask === bit) {
@@ -212,7 +214,7 @@ export async function solveExact(points, vehicles, onProgress) {
           vehicleCount: vehicles.length,
           mask: mask,
           subset: subsetLabel(mask, customerCount),
-          lastCustomer: last + 1
+          lastCustomer: lastProcessed + 1
         });
         await yieldToBrowser();
       }
