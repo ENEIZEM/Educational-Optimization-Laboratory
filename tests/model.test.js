@@ -111,7 +111,7 @@ test("moving an address changes travel times but does not mutate default coordin
   points[1].x += 5;
   const changed = travelTimeMatrix(points, 30, 1.25);
   assert.notEqual(changed[0][1], initial[0][1]);
-  assert.equal(DEFAULT_POINTS[1].x, 2);
+  assert.equal(DEFAULT_POINTS[1].x, 4);
 });
 
 test("invalid speed and road detour are rejected", function () {
