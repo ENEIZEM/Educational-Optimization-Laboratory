@@ -562,7 +562,9 @@ function bindEvents() {
   $$(".choice-button").forEach(function (button) {
     button.addEventListener("click", function () {
       const count = Number(button.dataset.vehicles);
-      vehicles = cloneVehicles(DEFAULT_VEHICLES.slice(0, count));
+      vehicles = Array.from({ length: count }, function (_, index) {
+        return { ...(vehicles[index] || DEFAULT_VEHICLES[index]) };
+      });
       settings.vehiclesCount = count;
       renderVehicleEditor();
       resetDerivedState(true);
