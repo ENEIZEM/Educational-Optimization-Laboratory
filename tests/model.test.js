@@ -2,50 +2,51 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_POINTS,
+  DEFAULT_VEHICLES,
   clonePoints,
+  cloneVehicles,
+  distanceBetween,
   travelTimeMatrix,
+  buildTravelMatrices,
   routeTime,
   evaluatePlan,
-  enumeratePlans,
-  heuristicPlan,
-  validatePlan
+  solveExact,
+  solveClarkeWright,
+  teachingExample,
+  validatePlan,
+  validateScenario
 } from "../src/model.js";
 
-test("travel time matrix has zero diagonal and symmetric positive values", function () {
-  const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
-  assert.equal(matrix.length, 7);
-  for (let i = 0; i < matrix.length; i += 1) {
-    assert.equal(matrix[i][i], 0);
-    for (let j = 0; j < matrix.length; j += 1) {
-      assert.ok(matrix[i][j] >= 0);
-      assert.ok(Math.abs(matrix[i][j] - matrix[j][i]) < 1e-10);
+const points5 = [DEFAULT_POINTS[0], ...clonePoints(DEFAULT_POINTS.slice(1, 6))];
+const vehicles2 = cloneVehicles(DEFAULT_VEHICLES.slice(0, 2));
+
+test("travel time uses direct coordinate distance, per-vehicle coefficient and speed", function () {
+  const localPoints = [
+    { id: 0, name: "Склад", kind: "depot", x: 0, y: 0 },
+    { id: 1, name: "Клиент", kind: "client", x: 3, y: 4 }
+  ];
+  const matrix = travelTimeMatrix(localPoints, { speed: 30, detour: 1.5 });
+  assert.equal(distanceBetween(localPoints[0], localPoints[1]), 5);
+  assert.ok(Math.abs(matrix[0][1] - 15) < 1e-10);
+  assert.equal(matrix[0][0], 0);
+});
+
+test("each vehicle gets its own time matrix", function () {
+  const matrices = buildTravelMatrices(points5, vehicles2);
+  assert.equal(matrices.length, 2);
+  assert.notEqual(matrices[0][0][1], matrices[1][0][1]);
+  for (const matrix of matrices) {
+    for (let i = 0; i < matrix.length; i += 1) {
+      assert.equal(matrix[i][i], 0);
+      for (let j = 0; j < matrix.length; j += 1) {
+        assert.ok(matrix[i][j] >= 0);
+        assert.ok(Math.abs(matrix[i][j] - matrix[j][i]) < 1e-10);
+      }
     }
   }
 });
 
-test("travel time uses distance, detour factor and average speed", function () {
-  const points = [
-    { id: 0, name: "Склад", kind: "depot", x: 0, y: 0 },
-    { id: 1, name: "Клиент", kind: "client", x: 3, y: 4 }
-  ];
-  const matrix = travelTimeMatrix(points, 30, 1.5);
-  assert.ok(Math.abs(matrix[0][1] - 15) < 1e-10);
-});
-
-test("a plan completion time is the longest route when vehicles operate in parallel", function () {
-  const matrix = [
-    [0, 2, 3, 3],
-    [2, 0, 5, 5],
-    [3, 5, 0, 4],
-    [3, 5, 4, 0]
-  ];
-  const plan = evaluatePlan([[1], [2, 3]], matrix);
-  assert.deepEqual(plan.routeTimes, [4, 10]);
-  assert.equal(plan.totalTime, 10);
-  assert.equal(plan.sumRouteTime, 14);
-});
-
-test("a route includes the trip from depot and return to depot", function () {
+test("route time includes depot departure, all customer legs and depot return", function () {
   const matrix = [
     [0, 5, 6],
     [5, 0, 3],
@@ -55,70 +56,113 @@ test("a route includes the trip from depot and return to depot", function () {
   assert.equal(routeTime([2, 1], matrix), 14);
 });
 
-test("candidate enumeration contains all one-vehicle and two-vehicle plans", function () {
-  assert.equal(enumeratePlans(6, 1).length, 720);
-  assert.equal(enumeratePlans(6, 2).length, 2520);
-  assert.equal(enumeratePlans(3, 2).length, 12);
+test("completion time is the maximum route duration for parallel vehicles", function () {
+  const matrices = [
+    [[0, 2, 3, 3],[2, 0, 5, 5],[3, 5, 0, 4],[3, 5, 4, 0]],
+    [[0, 2, 3, 3],[2, 0, 5, 5],[3, 5, 0, 4],[3, 5, 4, 0]]
+  ];
+  const result = evaluatePlan([[1], [2, 3]], matrices);
+  assert.deepEqual(result.routeTimes, [4, 10]);
+  assert.equal(result.completionTime, 10);
+  assert.equal(result.totalDrivingTime, 14);
 });
 
-test("exact enumeration always returns a valid plan within the fleet limit", function () {
-  const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
-  const plans = enumeratePlans(6, 2);
-  let best = null;
-  plans.forEach(function (candidate) {
-    const current = evaluatePlan(candidate.routes, matrix);
-    if (!best || current.totalTime < best.totalTime) best = current;
+test("Held-Karp dynamic programming returns a feasible exact solution", async function () {
+  const result = await solveExact(points5, vehicles2);
+  const routes = result.routes.filter(function (route) { return route.length > 0; });
+  assert.equal(validatePlan(routes, 5, 2), true);
+  assert.ok(result.completionTime > 0);
+  assert.equal(result.routeTables.length, 2);
+  assert.equal(result.assignmentValues.length, 3);
+  assert.ok(result.stats.routeStates > 0);
+  assert.ok(result.stats.partitionTransitions > 0);
+});
+
+test("dynamic programming agrees with an independent exhaustive reference on five orders", async function () {
+  const result = await solveExact(points5, vehicles2);
+  const matrices = buildTravelMatrices(points5, vehicles2);
+  const n = points5.length - 1;
+  let best = Infinity;
+
+  function permutations(values) {
+    if (values.length <= 1) return [values.slice()];
+    const output = [];
+    values.forEach(function (value, index) {
+      permutations(values.filter(function (_, current) { return current !== index; }))
+        .forEach(function (tail) { output.push([value].concat(tail)); });
+    });
+    return output;
+  }
+
+  function routeCost(route, matrix) {
+    return routeTime(route, matrix);
+  }
+
+  // Independent reference: assign every non-empty subset to car 1 and
+  // its complement to car 2, then enumerate the order within each subset.
+  for (let mask = 0; mask < (1 << n); mask += 1) {
+    const first = Array.from({ length: n }, function (_, index) { return index + 1; })
+      .filter(function (id) { return mask & (1 << (id - 1)); });
+    const second = Array.from({ length: n }, function (_, index) { return index + 1; })
+      .filter(function (id) { return !(mask & (1 << (id - 1))); });
+    const firstOrders = first.length ? permutations(first) : [[]];
+    const secondOrders = second.length ? permutations(second) : [[]];
+    for (const route1 of firstOrders) {
+      for (const route2 of secondOrders) {
+        best = Math.min(best, Math.max(routeCost(route1, matrices[0]), routeCost(route2, matrices[1])));
+      }
+    }
+  }
+  assert.ok(Math.abs(result.completionTime - best) < 1e-8);
+});
+
+test("exact dynamic programming is no worse than Clarke-Wright Savings", async function () {
+  const matrices = buildTravelMatrices(points5, vehicles2);
+  const exact = await solveExact(points5, vehicles2);
+  const heuristic = solveClarkeWright(points5, vehicles2, matrices);
+  assert.ok(validatePlan(heuristic.routes.filter(function (route) { return route.length > 0; }), 5, 2));
+  assert.ok(heuristic.completionTime + 1e-9 >= exact.completionTime);
+  assert.equal(heuristic.merges.length, 3);
+  assert.ok(heuristic.savings.length > 0);
+  assert.ok(heuristic.method.includes("Кларка"));
+});
+
+test("Clarke-Wright merge trace has strictly decreasing route count", function () {
+  const matrices = buildTravelMatrices(points5, vehicles2);
+  const heuristic = solveClarkeWright(points5, vehicles2, matrices);
+  heuristic.merges.forEach(function (merge, index) {
+    assert.equal(merge.routesAfter, merge.routesBefore - 1);
+    assert.equal(merge.step, index + 1);
   });
-  assert.equal(validatePlan(best, 6, 2), true);
-  assert.ok(best.totalTime > 0);
-  assert.ok(best.routes.length <= 2);
+  assert.equal(heuristic.routes.filter(function (route) { return route.length; }).length, 2);
 });
 
-test("the default layout benefits from parallel vehicles and has a known optimum", function () {
-  const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
-  let best = null;
-  enumeratePlans(6, 2).forEach(function (candidate) {
-    const plan = evaluatePlan(candidate.routes, matrix);
-    if (!best || plan.totalTime < best.totalTime) best = plan;
-  });
-  assert.equal(best.routes.length, 2);
-  assert.ok(Math.abs(best.totalTime - 73.5113499603) < 0.02);
+test("exact solver supports ten orders and four heterogeneous vehicles", async function () {
+  const tenOrders = clonePoints(DEFAULT_POINTS);
+  const fourVehicles = cloneVehicles(DEFAULT_VEHICLES);
+  const result = await solveExact(tenOrders, fourVehicles);
+  assert.equal(result.routes.length, 4);
+  assert.ok(validatePlan(result.routes.filter(function (route) { return route.length; }), 10, 4));
+  assert.ok(result.routeTimes.every(Number.isFinite));
 });
 
-test("heuristic plan is feasible and cannot beat the exact global minimum", function () {
-  const matrix = travelTimeMatrix(DEFAULT_POINTS, 30, 1.25);
-  const candidates = enumeratePlans(6, 2);
-  let exact = Infinity;
-  candidates.forEach(function (candidate) {
-    exact = Math.min(exact, evaluatePlan(candidate.routes, matrix).totalTime);
-  });
-  const heuristic = heuristicPlan(6, 2, matrix);
-  assert.equal(validatePlan(heuristic, 6, 2), true);
-  assert.ok(heuristic.totalTime + 1e-9 >= exact);
-  assert.ok(heuristic.totalTime > exact + 1);
+test("teaching example links matrix values to route DP and vehicle allocation", async function () {
+  const result = await solveExact(points5, vehicles2);
+  const example = teachingExample(result);
+  assert.ok(example.t01 > 0);
+  assert.ok(example.d12To2 > example.t01);
+  assert.ok(example.bestPairTour > 0);
+  assert.equal(example.assignmentCandidates.length, 4);
+  assert.ok(example.assignmentExampleBest.completion > 0);
 });
 
-test("every order is visited exactly once in a feasible plan", function () {
-  const plan = { routes: [[1, 3], [2, 4, 6, 5]] };
-  assert.equal(validatePlan(plan, 6, 2), true);
-  assert.equal(validatePlan({ routes: [[1, 2], [2, 3, 4, 5, 6]] }, 6, 2), false);
-  assert.equal(validatePlan({ routes: [[1, 2, 3, 4, 5, 6]] }, 6, 0), false);
+test("invalid vehicle speed and detour coefficient are rejected", function () {
+  assert.throws(function () { travelTimeMatrix(points5, { speed: 0, detour: 1.25 }); }, /скорость/i);
+  assert.throws(function () { travelTimeMatrix(points5, { speed: 30, detour: .8 }); }, /не может быть меньше/i);
 });
 
-test("moving an address changes travel times but does not mutate default coordinates", function () {
-  const points = clonePoints(DEFAULT_POINTS);
-  const initial = travelTimeMatrix(points, 30, 1.25);
-  points[1].x += 5;
-  const changed = travelTimeMatrix(points, 30, 1.25);
-  assert.notEqual(changed[0][1], initial[0][1]);
-  assert.equal(DEFAULT_POINTS[1].x, 4);
-});
-
-test("invalid speed and road detour are rejected", function () {
-  assert.throws(function () { travelTimeMatrix(DEFAULT_POINTS, 0, 1.25); }, /скорость/i);
-  assert.throws(function () { travelTimeMatrix(DEFAULT_POINTS, 30, .8); }, /объезда/i);
-});
-
-test("the exact-search guard limits the demonstration to a manageable number of orders", function () {
-  assert.throws(function () { enumeratePlans(9, 2); }, /от 1 до 6 заказов/i);
+test("scenario validation enforces 5-10 orders and 1-4 vehicles", function () {
+  const invalidFew = [DEFAULT_POINTS[0]].concat(clonePoints(DEFAULT_POINTS.slice(1, 4)));
+  assert.match(validateScenario(invalidFew, vehicles2).join(" "), /от 5 до 10/);
+  assert.match(validateScenario(points5, []).join(" "), /от 1 до 4/);
 });
