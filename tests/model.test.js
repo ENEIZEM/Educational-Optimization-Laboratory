@@ -166,3 +166,16 @@ test("scenario validation enforces 5-10 orders and 1-4 vehicles", function () {
   assert.match(validateScenario(invalidFew, vehicles2).join(" "), /от 5 до 10/);
   assert.match(validateScenario(points5, []).join(" "), /от 1 до 4/);
 });
+
+test("Held-Karp progress callback reports lastCustomer for every route batch", async function () {
+  const progressEvents = [];
+  const result = await solveExact(points5, vehicles2, function (progress) {
+    if (progress.phase === "routes") {
+      assert.ok(Number.isInteger(progress.lastCustomer));
+      assert.ok(progress.lastCustomer >= 1 && progress.lastCustomer <= points5.length - 1);
+      progressEvents.push(progress);
+    }
+  });
+  assert.ok(progressEvents.length > 0);
+  assert.ok(result.completionTime > 0);
+});
