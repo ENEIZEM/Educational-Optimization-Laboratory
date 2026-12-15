@@ -303,7 +303,7 @@ export async function solveExact(points, vehicles, onProgress) {
       if ((mask & 15) === 15) {
         if (onProgress) onProgress({
           phase: "assignment",
-          done: (vehicleCount - 1) * stateCount + assignmentStatesDone,
+          done: assignmentStatesDone,
           total: vehicles.length * stateCount,
           transitionCount: transitionCount,
           subset: subsetLabel(mask, customerCount),
