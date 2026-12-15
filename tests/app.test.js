@@ -81,3 +81,8 @@ test("README documents the new algorithms and input ranges", function () {
   assert.match(readme, /5 до 10/iu);
   assert.match(readme, /1 до 4/iu);
 });
+
+test("changing fleet size retains existing per-vehicle parameters", function () {
+  assert.match(app, /vehicles = Array\.from\(\{ length: count \}, function \(_, index\)/);
+  assert.match(app, /\.\.\.\(vehicles\[index\] \|\| DEFAULT_VEHICLES\[index\]\)/);
+});
