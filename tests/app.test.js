@@ -38,3 +38,8 @@ test("styles include responsive breakpoints and reduced-motion handling", functi
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(!css.includes("fonts.googleapis.com"));
 });
+
+test("the documented local preview command points to the bundled server", function () {
+  const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.equal(packageJson.scripts.serve, "node scripts/serve.js");
+});
