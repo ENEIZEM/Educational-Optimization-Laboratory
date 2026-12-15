@@ -51,7 +51,8 @@ test("the styles use readable text sizes and responsive layouts", function () {
 
 test("the page includes clear assumptions and the mathematical objective", function () {
   assert.match(html, /начинается и заканчивается на складе/iu);
-  assert.match(html, /суммарн.{0,20}врем/iu);
+  assert.match(html, /время завершения/iu);
+  assert.match(html, /все машины начинают движение одновременно/iu);
   assert.match(html, /Кейс 05/);
 });
 
@@ -63,6 +64,7 @@ test("moving from the problem statement unlocks the mathematical model", functio
 
 test("the route-selection integer model is visible in the mathematical stage", function () {
   assert.match(html, /z_r/);
+  assert.match(html, /T_\\{\\mathrm\\{завершения\\}\\}/);
   assert.match(html, /r\\ni i/);
   assert.match(html, /currentCandidateTime/);
 });
