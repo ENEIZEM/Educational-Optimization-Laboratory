@@ -156,14 +156,14 @@
             <div class="rule"><span class="rule-icon">3</span><div><strong>Каждый маршрут начинается и заканчивается на складе.</strong><p>Автомобиль возвращается в исходную точку после последней доставки.</p></div></div>
           </div>
           <div class="equation-box constraints-equation">
-            \\[
-              \\begin{aligned}
-                \\min\; &\\sum_{r\\in R} c_r z_r \\\\
-                \\sum_{r\\ni i} z_r &=1, && i=1,\\ldots,6 \\\\
-                \\sum_{r\\in R} z_r &\\leq K \\\\
-                z_r &\\in\\{0,1\\}
-              \\end{aligned}
-            \\]
+            \[
+              \begin{aligned}
+                \min\; &\sum_{r\in R} c_r z_r \\
+                \sum_{r\ni i} z_r &=1, && i=1,\ldots,6 \\
+                \sum_{r\in R} z_r &\leq K \\
+                z_r &\in\{0,1\}
+              \end{aligned}
+            \]
             <div class="equation-translation"><strong>Здесь:</strong> R — все возможные маршруты от склада и обратно; cᵣ — время маршрута; zᵣ = 1, если маршрут выбран. Первая строка ограничений гарантирует, что каждый заказ попадёт ровно в один маршрут; вторая ограничивает число машин.</div>
           </div>
         </div>
@@ -203,7 +203,7 @@
         <div class="search-topline"><div><div class="method-label">ВЫПОЛНЕНИЕ АЛГОРИТМА</div><h3 id="searchTitle">Готовы проверить варианты?</h3></div><span class="search-count" id="searchCount">0 / 2 520</span></div>
         <div class="progress-track"><div class="progress-bar" id="searchProgress"></div></div>
         <div class="equation-box search-equation">
-          \\(T^{(q)}=T(P_1^{(q)})+T(P_2^{(q)});\\quad T_{\\min}=\\min_q T^{(q)}\\)
+          \(T^{(q)}=T(P_1^{(q)})+T(P_2^{(q)});\quad T_{\min}=\min_q T^{(q)}\)
           <div class="equation-translation">Для каждого варианта q складываем время всех выбранных маршрутов. Если сумма меньше текущего минимума, сохраняем новый лучший вариант.</div>
         </div>
         <div class="search-live">
