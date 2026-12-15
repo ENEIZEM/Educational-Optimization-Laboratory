@@ -17,6 +17,6 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check src/model.js && node --check src/app.js
+        run: node --check src/model.js && node --check src/app.js && node --check scripts/serve.js
       - name: Run mathematical tests
         run: npm test
