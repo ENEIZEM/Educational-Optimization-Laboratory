@@ -344,8 +344,8 @@ async function startExact() {
         $("#routeDpCount").textContent = fmt(progress.done, 0) + " / " + fmt(progress.total, 0);
         $("#routeDpProgress").style.width = (progress.done / progress.total * 100) + "%";
         $("#dpLiveState").textContent = "Этап A · " + progress.vehicleIndex + " из " + progress.vehicleCount +
-          " машин. Рассчитано состояние D для набора " + progress.subset +
-          ". Значения для меньших наборов уже использованы в текущем расчёте.";
+          " машин. Рассчитываем D для набора " + progress.subset +
+          " с последней точкой " + progress.lastCustomer + ". Значения для меньших наборов уже рассчитаны и используются здесь.";
       } else {
         $("#assignDpCount").textContent = fmt(progress.done, 0) + " / " + fmt(progress.total, 0);
         $("#assignDpProgress").style.width = (progress.done / progress.total * 100) + "%";
