@@ -1,11 +1,11 @@
 export const DEFAULT_POINTS = [
   { id: 0, name: "Склад", kind: "depot", x: 10, y: 8 },
-  { id: 1, name: "Заказ 1", kind: "client", x: 2, y: 14 },
-  { id: 2, name: "Заказ 2", kind: "client", x: 5, y: 13 },
-  { id: 3, name: "Заказ 3", kind: "client", x: 6, y: 7 },
-  { id: 4, name: "Заказ 4", kind: "client", x: 16, y: 14 },
-  { id: 5, name: "Заказ 5", kind: "client", x: 18, y: 9 },
-  { id: 6, name: "Заказ 6", kind: "client", x: 15, y: 3 }
+  { id: 1, name: "Заказ 1", kind: "client", x: 4, y: 3 },
+  { id: 2, name: "Заказ 2", kind: "client", x: 5, y: 16 },
+  { id: 3, name: "Заказ 3", kind: "client", x: 16, y: 14 },
+  { id: 4, name: "Заказ 4", kind: "client", x: 15, y: 4 },
+  { id: 5, name: "Заказ 5", kind: "client", x: 7, y: 11 },
+  { id: 6, name: "Заказ 6", kind: "client", x: 14, y: 15 }
 ];
 
 export const DEFAULT_SETTINGS = {
@@ -45,7 +45,9 @@ export function evaluatePlan(routes, matrix) {
   return {
     routes: routes.map(function (route) { return route.slice(); }),
     routeTimes: routeTimes,
-    totalTime: routeTimes.reduce(function (sum, value) { return sum + value; }, 0)
+    // Vehicles operate in parallel: completion time is set by the last vehicle.
+    totalTime: Math.max.apply(null, routeTimes),
+    sumRouteTime: routeTimes.reduce(function (sum, value) { return sum + value; }, 0)
   };
 }
 
