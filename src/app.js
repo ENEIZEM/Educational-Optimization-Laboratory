@@ -150,6 +150,7 @@ function invalidateSearch() {
   $("#checkedCount").textContent = "0";
   $("#bestSoFar").textContent = "—";
   $("#currentCandidate").textContent = "—";
+  $("#currentCandidateTime").textContent = "—";
   $("#searchTitle").textContent = "Готовы проверить варианты?";
   $("#searchExplanation").textContent = "После изменения условий прежний расчёт сброшен. Сначала постройте математическую модель заново.";
   $("#startSearchButton").disabled = false;
@@ -267,8 +268,10 @@ function startSearch() {
   function runBatch() {
     const end = Math.min(checked + batchSize, candidates.length);
     let improved = false;
+    let lastEvaluated = null;
     while (checked < end) {
       const evaluated = evaluatePlan(candidates[checked].routes, matrix);
+      lastEvaluated = evaluated;
       if (!bestPlan || evaluated.totalTime < bestPlan.totalTime) {
         bestPlan = evaluated;
         improved = true;
@@ -280,6 +283,7 @@ function startSearch() {
     $("#searchCount").textContent = fmt(checked, 0) + " / " + fmt(candidates.length, 0);
     $("#checkedCount").textContent = fmt(checked, 0);
     $("#currentCandidate").textContent = fmt(checked, 0);
+    $("#currentCandidateTime").textContent = lastEvaluated ? fmt(lastEvaluated.totalTime, 1) + " мин." : "—";
     renderPlanSummary(bestPlan, "bestSoFar");
     if (improved && bestPlan) renderMap("searchMap", bestPlan.routes, false);
 
