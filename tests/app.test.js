@@ -54,3 +54,15 @@ test("the page includes clear assumptions and the mathematical objective", funct
   assert.match(html, /суммарн.{0,20}врем/iu);
   assert.match(html, /Кейс 05/);
 });
+
+test("moving from the problem statement unlocks the mathematical model", function () {
+  assert.match(app, /unlockedStage = Math\.max\(unlockedStage, 1\)/);
+  assert.match(html, /id="toModelButton"/);
+  assert.match(html, /id="toSearchButton"/);
+});
+
+test("the route-selection integer model is visible in the mathematical stage", function () {
+  assert.match(html, /z_r/);
+  assert.match(html, /r\\ni i/);
+  assert.match(html, /currentCandidateTime/);
+});
