@@ -116,6 +116,9 @@ function invalidateResult() {
   lastSweep = null;
   $("#resultsContent").hidden = true;
   $("#resultPlaceholder").hidden = false;
+  $("#sweepChart").innerHTML = '<div class="empty-state">Запустите серию экспериментов, чтобы построить график.</div>';
+  $("#sweepLegend").innerHTML = "";
+  $("#sweepTable").innerHTML = '<tr><td colspan="6" class="empty-cell">Данные появятся после запуска серии.</td></tr>';
   $("#validationMessage").textContent = "";
   setStatus("Параметры изменены · требуется расчёт", false);
   renderModel();
@@ -274,12 +277,13 @@ function buildSteps() {
     {
       title: "Условия оптимальности KKT",
       description: "Поскольку целевая функция вогнута, а ограничения линейны, применяем условия Каруша — Куна — Таккера. Для каналов внутри границ предельная отдача должна совпасть.",
-      equation: "\\mathcal{L}(x,\\lambda)=\\sum_{i=1}^{3}a_i\\ln(1+b_i x_i)-\\lambda\\left(\\sum_{i=1}^{3}x_i-B\\right)",
+      equation: "\\mathcal{L}(x,\\lambda,\\mu,\\nu)=\\sum_{i=1}^{3}a_i\\ln(1+b_i x_i)+\\lambda\\left(B-\\sum_{i=1}^{3}x_i\\right)+\\sum_{i=1}^{3}\\mu_i(x_i-l_i)+\\sum_{i=1}^{3}\\nu_i(u_i-x_i)",
       calculation: result.summary.channels.map(function (channel, index) {
         return '<span class="calc-line">f′_' + (index + 1) + ' = ' + number(result.coefficients[index], 5) + ' · ' +
           number(s.channels[index].sensitivity, 4) + ' / (1 + ' + number(s.channels[index].sensitivity, 4) +
           ' · x_' + (index + 1) + ').</span>';
-      }).join("") + '<span class="calc-line">λ — общий множитель ограничения бюджета.</span>',
+      }).join("") + '<span class="calc-line">Стационарность: f′_i − λ + μ_i − ν_i = 0.</span>' +
+        '<span class="calc-line">Комплементарность: λ(B − Σxᵢ) = 0; μᵢ(xᵢ − lᵢ) = 0; νᵢ(uᵢ − xᵢ) = 0.</span>',
       conclusion: "В оптимуме дополнительная единица бюджета не должна давать больший прирост в одном свободном канале, чем в другом. Для каналов на границах действует условие неравенства.",
       meaning: "Если предельная отдача канала выше, чем у остальных, часть бюджета выгодно перенести туда. Баланс достигается при равенстве предельных отдач свободных каналов.",
       illustration: illustrationMarginals(result)
@@ -732,3 +736,4 @@ function initialize() {
   }
 }
 initialize();
+window.addEventListener("load", function () { typeset(); });
