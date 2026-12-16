@@ -1,0 +1,19 @@
+name: Export source for coursework report
+
+on:
+  push:
+    branches: [temp/report-source-export]
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package complete application source
+        run: |
+          zip -r coursework-source.zip index.html styles.css src scripts package.json tests .github/workflows/tests.yml README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coursework-source
+          path: coursework-source.zip
+          retention-days: 7
